@@ -19,11 +19,13 @@ button{cursor:pointer;width:auto}button.p{background:var(--ac);color:var(--on);b
 .tot{display:flex;justify-content:space-between;font-weight:700;padding-top:8px}.neg{color:var(--bad)}
 table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}td:last-child,th:last-child{text-align:right}
 dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);width:min(92vw,440px)}
+input[type=checkbox]{width:22px;height:22px;padding:0}.bn{margin-top:6px;padding:6px 10px;border-radius:8px;font-size:13px;display:flex;gap:8px;justify-content:space-between;align-items:center}.bn button{padding:4px 10px;font-size:13px;white-space:nowrap}.bn.off{background:#fef3c7;color:#92400e}.bn.on{background:#d1fae5;color:#065f46}
+@media(prefers-color-scheme:dark){.bn.off{background:#4a3a12;color:#fcd34d}.bn.on{background:#0f3d33;color:#6ee7b7}}
 #st{font-size:12px;color:var(--mu);white-space:nowrap}
 </style></head><body>
 <header>
  <div class="row"><select id="ms"></select><button id="nm" title="New month">+</button><button id="rl" title="Reload">⟳</button><button id="cg" title="Settings">⚙</button></div>
- <div class="row" style="justify-content:space-between;margin-top:4px"><span id="st"></span></div>
+ <div class="row" style="justify-content:space-between;margin-top:4px"><span id="st"></span></div><div id="bn"></div>
  <div class="stats" id="stats"></div>
 </header>
 <main><div class="tabs" id="tabs"></div><div id="app"></div></main>
@@ -32,63 +34,93 @@ dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);colo
  <input id="co" placeholder="GitHub username"><input id="cr" placeholder="Data repo name (private)"><input id="cp" placeholder="File path (default data.json)">
  <input id="ct" type="password" placeholder="Token"><button class="p">Save &amp; load</button></form></dialog>
 <script>
-let db={months:{}},sha=null,cur,view='donors',editId=null,timer;
+let db={months:{}},sha=null,cur,view='donors',editId=null,timer,ver=0,busy=false,flash=false,err='',sel=new Set();
 let cfg=JSON.parse(localStorage.getItem('cc-cfg')||'{}');
 try{db=JSON.parse(localStorage.getItem('cc-db'))||db}catch(e){}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const r2=x=>Math.round(x*100)/100,rm=n=>'RM '+(+n||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 const mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const mname=k=>{const[y,m]=k.split('-');return new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
-const M=()=>db.months[cur]||(db.months[cur]={center:'',donors:[],items:[]});
-const sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const M=()=>{const m=db.months[cur]||(db.months[cur]={center:'',donors:[],items:[]});m.groups=m.groups||[];return m};
+const sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),now=()=>Date.now(),live=a=>(a||[]).filter(x=>!x.del);
+let dirty=localStorage.getItem('cc-dirty')=='1',held=dirty;
 const setSt=t=>$('#st').textContent=t;
 const enc=s=>{let r='';new TextEncoder().encode(s).forEach(c=>r+=String.fromCharCode(c));return btoa(r)};
 const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const gh=(m,b)=>fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path||'data.json'}`,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:b&&JSON.stringify(b)});
-async function pull(){if(!cfg.token)return;setSt('Loading…');try{const r=await gh('GET');if(r.status==404){sha=null;setSt('Synced (new file)');return}
- if(!r.ok)throw 0;const j=await r.json();sha=j.sha;db=JSON.parse(dec(j.content));localStorage.setItem('cc-db',JSON.stringify(db));setSt('Synced')}catch(e){setSt('Offline: showing local copy')}render()}
-async function push(){try{const b={message:'update '+new Date().toISOString(),content:enc(JSON.stringify(db,null,1))};if(sha)b.sha=sha;
- const r=await gh('PUT',b);if(r.status==409||r.status==422){setSt('Out of sync: tap ⟳ to reload');return}if(!r.ok)throw 0;sha=(await r.json()).content.sha;setSt('Synced')}catch(e){setSt('Not synced (offline?)')}}
-function save(){localStorage.setItem('cc-db',JSON.stringify(db));render();if(!cfg.token)return setSt('Saved on this device only');setSt('Saving…');clearTimeout(timer);timer=setTimeout(push,700)}
-const lastPrice=()=>{const p={};Object.keys(db.months).sort().forEach(k=>db.months[k].items.forEach(i=>p[i.name.toLowerCase()]=i.price));return p};
-const allNames=(f)=>[...new Set(Object.values(db.months).flatMap(m=>m[f].map(x=>x.name)))].sort();
+function merge(a,b){let n=false;const out={months:{}};
+ new Set([...Object.keys(a.months||{}),...Object.keys(b.months||{})]).forEach(k=>{const x=(a.months||{})[k]||{},y=(b.months||{})[k]||{},m={};
+  ['donors','items','groups'].forEach(f=>{const o={};(y[f]||[]).forEach(r=>o[r.id]=r);(x[f]||[]).forEach(r=>{const t=o[r.id];if(!t||(r.u||0)>(t.u||0)){o[r.id]=r;n=true}});m[f]=Object.values(o)});
+  const xl=(x.cu||0)>(y.cu||0)||(y.center===undefined&&!!x.center);m.center=(xl?x.center:y.center)||'';m.cu=Math.max(x.cu||0,y.cu||0);if(xl&&x.center!==y.center)n=true;
+  out.months[k]=m});return{db:out,n}}
+async function sync(){if(!cfg.token)return setSt('Saved on this device only');if(!navigator.onLine||busy)return;busy=true;err='';setSt('Syncing…');banner();let ok=false,v=ver,changed=false;
+ try{for(let t=0;t<4&&!ok;t++){const r=await gh('GET');let rem={months:{}};sha=null;
+  if(r.status==401||r.status==403)throw 'token rejected, check ⚙ settings';
+  if(r.ok){const j=await r.json();sha=j.sha;rem=JSON.parse(dec(j.content))}else if(r.status!=404)throw 'GitHub error '+r.status;
+  const before=JSON.stringify(db),g=merge(db,rem);db=g.db;v=ver;changed=JSON.stringify(db)!=before;localStorage.setItem('cc-db',JSON.stringify(db));
+  if(g.n||!sha){const b={message:'update '+new Date().toISOString(),content:enc(JSON.stringify(db))};if(sha)b.sha=sha;const p=await gh('PUT',b);
+   if(p.status==409||p.status==422)continue;if(p.status==401||p.status==403)throw 'token rejected, check ⚙ settings';if(!p.ok)throw 'GitHub error '+p.status;sha=(await p.json()).content.sha}
+  ok=true}
+  if(!ok)throw 'conflict, try again'}catch(e){err=typeof e=='string'?e:'could not reach GitHub';if(dirty)held=true}
+ busy=false;if(ok){if(ver==v){dirty=false;held=false;localStorage.setItem('cc-dirty','0')}else setTimeout(sync,300);setSt('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}else setSt('Not synced');changed?render(true):banner()}
+function save(){ver++;dirty=true;if(!navigator.onLine)held=true;localStorage.setItem('cc-dirty','1');localStorage.setItem('cc-db',JSON.stringify(db));render();clearTimeout(timer);timer=setTimeout(sync,700)}
+function banner(){let h='';
+ if(!navigator.onLine)h='<div class="bn off">Offline: entries are saved on this phone and sync when you are back online</div>';
+ else if(err)h=`<div class="bn off"><span>Sync failed: ${esc(err)}</span><button data-act=sync>Retry</button></div>`;
+ else if(cfg.token&&held)h=`<div class="bn on"><span>${flash?'Back online · ':''}Unsynced changes on this phone</span><button data-act=sync>${busy?'Syncing…':'Sync to cloud'}</button></div>`;
+ else if(flash&&!busy)h='<div class="bn on">Back online · all synced ✓</div>';
+ $('#bn').innerHTML=h}
+function entries(m){const I=live(m.items),G=live(m.groups),seen=new Set(),out=[];
+ I.forEach(i=>{const g=G.find(g=>(g.ids||[]).includes(i.id));
+  if(!g)return out.push({key:'i:'+i.id,name:i.name,qty:i.qty,ids:[i.id]});
+  if(seen.has(g.id))return;seen.add(g.id);const its=I.filter(x=>g.ids.includes(x.id));
+  out.push({key:'g:'+g.id,g:g.id,name:g.name,qty:sum(its,x=>x.qty),n:its.length,ids:its.map(x=>x.id)})});return out}
+const lastPrice=()=>{const p={};Object.keys(db.months).sort().forEach(k=>live(db.months[k].items).forEach(i=>p[i.name.toLowerCase()]=i.price));return p};
+const allNames=(f)=>[...new Set(Object.values(db.months).flatMap(m=>live(m[f]).map(x=>x.name)))].sort();
 const opts=a=>a.map(n=>`<option value="${esc(n)}">`).join('');
-function render(){const m=M(),col=sum(m.donors,d=>+d.amount),sp=sum(m.items,i=>i.price*i.qty),bal=r2(col-sp);
+function render(k){const kv=k?['n','a','p','q','c'].map(i=>[i,($('#'+i)||{}).value]):[],fa=k&&document.activeElement.id;const m=M(),D=live(m.donors),I=live(m.items),col=sum(D,d=>+d.amount),sp=sum(I,i=>i.price*i.qty),bal=r2(col-sp);
  const keys=[...new Set([...Object.keys(db.months),cur])].sort().reverse();
  $('#ms').innerHTML=keys.map(k=>`<option value="${k}" ${k==cur?'selected':''}>${mname(k)}</option>`).join('');
  $('#stats').innerHTML=`<div class=stat><small>Collected</small><b>${rm(col)}</b></div><div class=stat><small>Spent</small><b>${rm(sp)}</b></div><div class=stat><small>Balance</small><b class="${bal<0?'neg':''}">${rm(bal)}</b></div>`;
  $('#tabs').innerHTML=[['donors','Donors'],['shop','Shopping'],['sum','Summary']].map(([k,l])=>`<button data-act=tab data-v=${k} class="${view==k?'on':''}">${l}</button>`).join('');
  let h='';
  if(view=='donors'){h=`<form id=fd class=card><input id=n list=dn placeholder="Donor name" required autocomplete=off><input id=a type=number inputmode=decimal step=0.01 min=0 placeholder="Amount (RM)" required><button class=p>Add donation</button></form><datalist id=dn>${opts(allNames('donors'))}</datalist>
- <div class=card>${m.donors.map(d=>`<div class=item data-act=ed data-id=${d.id}><span>${esc(d.name)}</span><span>${rm(d.amount)} <button class=x data-act=del data-id=${d.id}>×</button></span></div>`).join('')||'<span class=mu>No donations yet.</span>'}<div class=tot><span>${m.donors.length} donors</span><span>${rm(col)}</span></div></div>`}
+ <div class=card>${D.map(d=>`<div class=item data-act=ed data-id=${d.id}><span>${esc(d.name)}</span><span>${rm(d.amount)} <button class=x data-act=del data-id=${d.id}>×</button></span></div>`).join('')||'<span class=mu>No donations yet.</span>'}<div class=tot><span>${D.length} donors</span><span>${rm(col)}</span></div></div>`}
  if(view=='shop'){const e=m.items.find(i=>i.id==editId)||{name:'',price:'',qty:1};
  h=`<form id=fi class=card><input id=n list=dn value="${esc(e.name)}" placeholder="Item" required autocomplete=off><div class=row><input id=p type=number inputmode=decimal step=0.01 min=0 value="${e.price}" placeholder="Unit price" required><input id=q type=number inputmode=numeric step=any min=0 value="${e.qty}" placeholder="Qty" required></div>
  <div class=tot><span>Amount</span><b id=amt>${rm(e.price*e.qty)}</b></div><button class=p>${editId?'Save changes':'Add item'}</button>${editId?'<button type=button data-act=cancel>Cancel</button>':''}</form><datalist id=dn>${opts(allNames('items'))}</datalist>
- <div class=card>${m.items.map(i=>`<div class=item data-act=ed data-id=${i.id}><span>${esc(i.name)}<br><span class=mu>${i.qty} × ${rm(i.price)}</span></span><span>${rm(i.price*i.qty)} <button class=x data-act=del data-id=${i.id}>×</button></span></div>`).join('')||'<span class=mu>Nothing bought yet.</span>'}<div class=tot><span>Total spent</span><span>${rm(sp)}</span></div></div>`}
+ <div class=card>${I.map(i=>`<div class=item data-act=ed data-id=${i.id}><span>${esc(i.name)}<br><span class=mu>${i.qty} × ${rm(i.price)}</span></span><span>${rm(i.price*i.qty)} <button class=x data-act=del data-id=${i.id}>×</button></span></div>`).join('')||'<span class=mu>Nothing bought yet.</span>'}<div class=tot><span>Total spent</span><span>${rm(sp)}</span></div></div>`}
  if(view=='sum'){h=`<div class=card><input id=c value="${esc(m.center)}" placeholder="Care centre name"><b>${mname(cur)}'s Charity Donation</b>
- <table><tr><th>Item</th><th>Quantity</th></tr>${m.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td></tr>`).join('')}</table>
+ <span class=mu>Tick items bought in different brands/sizes, then group them.</span><table><tr><th></th><th>Item</th><th>Quantity</th></tr>${entries(m).map(e=>`<tr><td><input type=checkbox data-k="${e.key}" ${sel.has(e.key)?'checked':''}></td><td ${e.g?`data-act=ren data-id=${e.g}`:''}>${esc(e.name)}${e.g?` <span class=mu>(${e.n} merged)</span> <button class=x data-act=ung data-id=${e.g} title=Ungroup>⊘</button>`:''}</td><td>${e.qty}</td></tr>`).join('')}</table>
  <div class=tot><span>Total spent</span><span>${rm(sp)}</span></div><div class=tot><span>Collected funds</span><span>${rm(col)}</span></div><div class=tot><span>Balance</span><span class="${bal<0?'neg':''}">${rm(bal)}</span></div></div>
- <div class=row><button class=p data-act=copy>Copy for sharing</button><button data-act=csv style="white-space:nowrap">CSV</button></div>`}
- $('#app').innerHTML=h}
-function text(){const m=M();return `${mname(cur)}'s Charity Donation${m.center?'\nCentre: '+m.center:''}\n\nItem - Quantity\n${m.items.map(i=>`${i.name} - ${i.qty}`).join('\n')}\n\nTotal spent: ${rm(sum(m.items,i=>i.price*i.qty))}\nCollected funds: ${rm(sum(m.donors,d=>+d.amount))}`}
-function csv(){const m=M(),q=s=>'"'+String(s).replace(/"/g,'""')+'"';return '\ufeff'+['Item,Unit Price,Quantity,Amount',...m.items.map(i=>[q(i.name),i.price,i.qty,r2(i.price*i.qty)]),'','Donator,Amount',...m.donors.map(d=>[q(d.name),d.amount])].join('\n')}
+ <button data-act=grp ${sel.size<2?'disabled':''} style="width:100%;margin-bottom:8px">Group selected (${sel.size})</button><div class=row><button class=p data-act=copy>Copy for sharing</button><button data-act=csv style="white-space:nowrap">CSV</button></div>`}
+ $('#app').innerHTML=h;kv.forEach(([i,v])=>{const e=$('#'+i);if(e&&v)e.value=v});if(fa&&$('#'+fa))$('#'+fa).focus();banner()}
+function text(){const m=M();return `${mname(cur)}'s Charity Donation${m.center?'\nCentre: '+m.center:''}\n\nItem - Quantity\n${entries(m).map(e=>`${e.name} - ${e.qty}`).join('\n')}\n\nTotal spent: ${rm(sum(live(m.items),i=>i.price*i.qty))}\nCollected funds: ${rm(sum(live(m.donors),d=>+d.amount))}`}
+function csv(){const m=M(),q=s=>'"'+String(s).replace(/"/g,'""')+'"';return '\ufeff'+['Item,Unit Price,Quantity,Amount',...live(m.items).map(i=>[q(i.name),i.price,i.qty,r2(i.price*i.qty)]),'','Summary item,Quantity',...entries(m).map(e=>[q(e.name),e.qty]),'','Donator,Amount',...live(m.donors).map(d=>[q(d.name),d.amount])].join('\n')}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const m=M(),id=t.dataset.id,a=t.dataset.act;
- if(a=='del'){e.stopPropagation();if(confirm('Delete this entry?')){const f=view=='donors'?'donors':'items';m[f]=m[f].filter(x=>x.id!=id);save()}}
+ if(a=='del'){e.stopPropagation();if(confirm('Delete this entry?')){const f=view=='donors'?'donors':'items';const x=m[f].find(x=>x.id==id);x.del=1;x.u=now();save()}}
  else if(a=='tab'){view=t.dataset.v;editId=null;render()}
  else if(a=='cancel'){editId=null;render()}
- else if(a=='ed'){if(view=='shop'){editId=id;render();$('#n').focus()}else{const d=m.donors.find(x=>x.id==id),v=prompt('Amount for '+d.name,d.amount);if(v!==null&&!isNaN(v)&&v!==''){d.amount=+v;save()}}}
+ else if(a=='sync')sync()
+ else if(a=='ung'){const g=m.groups.find(x=>x.id==id);g.del=1;g.u=now();save()}
+ else if(a=='ren'){const g=m.groups.find(x=>x.id==id),v=prompt('Rename combined item',g.name);if(v&&v.trim()){g.name=v.trim();g.u=now();save()}}
+ else if(a=='grp'){const E=entries(m).filter(e=>sel.has(e.key));if(E.length<2)return;const nm=prompt('Name for the combined item',E[0].name);if(!nm||!nm.trim())return;
+  const ids=E.flatMap(e=>e.ids);m.groups.forEach(g=>{if(!g.del&&(g.ids||[]).some(i=>ids.includes(i))){g.ids=g.ids.filter(i=>!ids.includes(i));g.u=now();if(!g.ids.length)g.del=1}});
+  m.groups.push({id:uid(),name:nm.trim(),ids,u:now()});sel.clear();save()}
+ else if(a=='ed'){if(view=='shop'){editId=id;render();$('#n').focus()}else{const d=m.donors.find(x=>x.id==id),v=prompt('Amount for '+d.name,d.amount);if(v!==null&&!isNaN(v)&&v!==''){d.amount=+v;d.u=now();save()}}}
  else if(a=='copy'){try{await navigator.clipboard.writeText(text());t.textContent='Copied ✓'}catch(_){prompt('Copy this:',text())}}
  else if(a=='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));l.download='charity-'+cur+'.csv';l.click()}});
 document.addEventListener('submit',e=>{if(e.target.id=='cf')return;e.preventDefault();const m=M();
- if(e.target.id=='fd'){m.donors.push({id:uid(),name:$('#n').value.trim(),amount:+$('#a').value});save();$('#n').focus()}
- if(e.target.id=='fi'){const o={name:$('#n').value.trim(),price:+$('#p').value,qty:+$('#q').value},x=m.items.find(i=>i.id==editId);if(x)Object.assign(x,o);else m.items.push({id:uid(),...o});editId=null;save();$('#n')&&$('#n').focus()}});
+ if(e.target.id=='fd'){m.donors.push({id:uid(),name:$('#n').value.trim(),amount:+$('#a').value,u:now()});save();$('#n').focus()}
+ if(e.target.id=='fi'){const o={name:$('#n').value.trim(),price:+$('#p').value,qty:+$('#q').value},x=m.items.find(i=>i.id==editId);if(x)Object.assign(x,o,{u:now()});else m.items.push({id:uid(),...o,u:now()});editId=null;save();$('#n')&&$('#n').focus()}});
 document.addEventListener('input',e=>{if(view!='shop'||!$('#amt'))return;if(e.target.id=='n'&&!$('#p').value){const p=lastPrice()[e.target.value.trim().toLowerCase()];if(p!=null)$('#p').value=p}
  $('#amt').textContent=rm($('#p').value*$('#q').value)});
-document.addEventListener('change',e=>{if(e.target.id=='c'){M().center=e.target.value.trim();save()}});
+document.addEventListener('change',e=>{if(e.target.id=='c'){M().center=e.target.value.trim();M().cu=now();save()}if(e.target.dataset.k){const k=e.target.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);render()}});
 $('#ms').onchange=e=>{cur=e.target.value;editId=null;render()};
 $('#nm').onclick=()=>{const k=Object.keys(db.months).sort().pop()||mk(new Date()),[y,m]=k.split('-'),n=mk(new Date(y,+m,1));if(!db.months[n]&&confirm('Create '+mname(n)+'?')){cur=n;M();save()}};
-$('#rl').onclick=()=>cfg.token?pull():setSt('Sync not set up');
+$('#rl').onclick=()=>cfg.token?sync():setSt('Sync not set up');
 $('#cg').onclick=()=>{$('#co').value=cfg.owner||'';$('#cr').value=cfg.repo||'';$('#cp').value=cfg.path||'';$('#ct').value=cfg.token||'';$('#dlg').showModal()};
-$('#cf').onsubmit=()=>{cfg={owner:$('#co').value.trim(),repo:$('#cr').value.trim(),path:$('#cp').value.trim(),token:$('#ct').value.trim()};localStorage.setItem('cc-cfg',JSON.stringify(cfg));sha=null;pull()};
-cur=mk(new Date());render();pull();
+$('#cf').onsubmit=()=>{cfg={owner:$('#co').value.trim(),repo:$('#cr').value.trim(),path:$('#cp').value.trim(),token:$('#ct').value.trim()};localStorage.setItem('cc-cfg',JSON.stringify(cfg));sha=null;sync()};
+cur=mk(new Date());render();sync();
+addEventListener('online',()=>{flash=true;setTimeout(()=>{flash=false;banner()},6000);held?banner():sync()});addEventListener('offline',banner);
 </script></body></html>
