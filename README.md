@@ -7,7 +7,7 @@ A small mobile-friendly web page for our monthly charity donations. It records w
 - **Summary tab:** item and quantity list, total spent, collected funds and balance. "Copy for sharing" copies it as text, "CSV" downloads the month for Excel.
 - **Header:** Collected, Spent and Balance are always visible.
 
-Page: `[https://<username>.github.io/<this-repo>/](https://junweimah.github.io/MonthlyCharityHelper/)`
+Page: https://junweimah.github.io/MonthlyCharityHelper/
 
 ## How it works
 
