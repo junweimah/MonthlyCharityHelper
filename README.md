@@ -7,7 +7,7 @@ A small mobile-friendly web page for our monthly charity donations. It records w
 - **Summary tab:** item and quantity list, total spent, collected funds and balance. "Copy for sharing" copies it as text, "CSV" downloads the month for Excel.
 - **Header:** Collected, Spent and Balance are always visible.
 
-Page: https://junweimah.github.io/MonthlyCharityHelper/
+Page: `https://<username>.github.io/<this-repo>/`
 
 ## How it works
 
@@ -18,6 +18,14 @@ Page: https://junweimah.github.io/MonthlyCharityHelper/
 | Access | a GitHub token typed into the page | Saved only in that device's browser, never in this repo |
 
 The page reads and writes `data.json` through the GitHub API. Every save is a commit in the private data repo, so there is a full history and nothing is lost if you make a mistake.
+
+## Working offline, and syncing between phones
+
+- **Offline:** an amber banner says you are offline. Keep entering data; it is saved on the phone.
+- **Back online:** a green banner appears. If this phone has unsynced entries, tap **Sync to cloud**. (Entries made while online sync by themselves within a second or two.)
+- **Several phones:** sync is a *merge*, not an overwrite. Each donor, item and deletion is merged by its own ID, so entries from phone A that are already in the cloud are kept and downloaded to phone B, while B's new entries are uploaded.
+- **Same entry edited on two phones:** the most recent edit wins (based on each phone's clock, so keep automatic date and time on).
+- **Summary tab, grouping:** tick several items (e.g. same item, different brand or size) and tap **Group selected**. They show as one line with the quantities added up. Money is unaffected, because every item keeps its own price. The group is shared across devices; **⊘** ungroups it and tapping the name renames it.
 
 ## First-time setup
 
@@ -36,9 +44,9 @@ Open the page in Safari, tap Share, then **Add to Home Screen**, and enter the s
 
 ## If the token changed or expired
 
-Fine-grained tokens expire, and a token stops working if you delete or regenerate it. When that happens the status line shows **"Not synced (offline?)"** or **"Offline: showing local copy"**. The page uses the same messages for a bad token and for no internet, so if the internet is fine, suspect the token.
+Fine-grained tokens expire, and a token stops working if you delete or regenerate it. When that happens the banner shows **"Sync failed: token rejected, check ⚙ settings"**. (No internet shows the amber **Offline** banner instead.)
 
-**Before you fix it:** anything entered while not synced is saved only on that device, and reloading from GitHub replaces it. If you added entries that show "Not synced", note them down (or use **CSV** on the Summary tab) and re-enter them afterwards.
+**Nothing is lost:** entries made while not synced stay on that phone. Once the token works, tap **Sync to cloud** and they are merged into the cloud.
 
 ### 1. Create a new token
 1. On GitHub: profile picture, then **Settings**, then **Developer settings**, then **Personal access tokens**, then **Fine-grained tokens**, then **Generate new token**.
@@ -59,14 +67,14 @@ In the same GitHub page (Fine-grained tokens), delete the old token so it can no
 
 | Symptom | Likely cause and fix |
 |---|---|
-| "Not synced" / "Offline" right after changing the token | Token is wrong, expired, or doesn't have **Contents: Read and write** on the **data repo**. Create a new one as above. |
-| "Out of sync: tap ⟳ to reload" | The data changed somewhere else (another device) since this page last loaded. Tap ⟳, then redo your last entry. |
+| "Sync failed: token rejected" | Token is wrong, expired, or doesn't have **Contents: Read and write** on the **data repo**. Create a new one as above. |
+| "Sync failed: conflict, try again" | Two devices saved at the same moment. Tap **Retry**; nothing is lost. |
 | Page shows no months after setup | Check the username, repo name and file path in the gear menu. The path must match the file in the data repo exactly (default `data.json`). |
 | Settings are gone on iPhone | Open the home-screen app (not a Safari tab) and enter them again. |
 
 ## Data format
 
-`data.json` in the private repo looks like this. You can edit it directly on GitHub if you ever need to fix something, then tap ⟳ in the page.
+`data.json` in the private repo looks like this. Records may also carry `u` (last-edited time), `del` (deleted marker, kept so deletions sync) and a month may have `groups`. Don't edit the file by hand while phones have unsynced entries; use the page instead.
 
 ```json
 {
