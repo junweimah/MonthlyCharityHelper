@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Charity Tracker</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--ac:#0f766e;--on:#fff;--bd:#e5e7eb;--bad:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1317;--card:#1a2027;--tx:#e8ebef;--mu:#9aa4b0;--ac:#2dd4bf;--on:#06201d;--bd:#2b333c;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stat{background:var(--bg);border-radius:10px;padding:6px 8px}.stat small{color:var(--mu);display:block;font-size:12px}.stat b{font-size:15px}
+main{max-width:640px;margin:0 auto;padding:12px}
+input,select,button,textarea{font:inherit;color:inherit;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--card);width:100%}
+button{cursor:pointer;width:auto}button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600;width:100%}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.tabs button{width:100%}.tabs .on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.item:last-child{border:0}.mu{color:var(--mu);font-size:14px}.x{border:0;background:none;color:var(--bad);font-size:20px;padding:0 6px}
+.tot{display:flex;justify-content:space-between;font-weight:700;padding-top:8px}.neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}td:last-child,th:last-child{text-align:right}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);width:min(92vw,440px)}
+#st{font-size:12px;color:var(--mu);white-space:nowrap}
+</style></head><body>
+<header>
+ <div class="row"><select id="ms"></select><button id="nm" title="New month">+</button><button id="rl" title="Reload">⟳</button><button id="cg" title="Settings">⚙</button></div>
+ <div class="row" style="justify-content:space-between;margin-top:4px"><span id="st"></span></div>
+ <div class="stats" id="stats"></div>
+</header>
+<main><div class="tabs" id="tabs"></div><div id="app"></div></main>
+<dialog id="dlg"><form method="dialog" class="card" id="cf" style="border:0;margin:0">
+ <b>GitHub sync</b><span class="mu">Leave empty to store on this device only. Use a private data repo and a fine-grained token (Contents: read &amp; write, that repo only).</span>
+ <input id="co" placeholder="GitHub username"><input id="cr" placeholder="Data repo name (private)"><input id="cp" placeholder="File path (default data.json)">
+ <input id="ct" type="password" placeholder="Token"><button class="p">Save &amp; load</button></form></dialog>
+<script>
+let db={months:{}},sha=null,cur,view='donors',editId=null,timer;
+let cfg=JSON.parse(localStorage.getItem('cc-cfg')||'{}');
+try{db=JSON.parse(localStorage.getItem('cc-db'))||db}catch(e){}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r2=x=>Math.round(x*100)/100,rm=n=>'RM '+(+n||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const mname=k=>{const[y,m]=k.split('-');return new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
+const M=()=>db.months[cur]||(db.months[cur]={center:'',donors:[],items:[]});
+const sum=(a,f)=>r2(a.reduce((s,x)=>s+f(x),0)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const setSt=t=>$('#st').textContent=t;
+const enc=s=>{let r='';new TextEncoder().encode(s).forEach(c=>r+=String.fromCharCode(c));return btoa(r)};
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const gh=(m,b)=>fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path||'data.json'}`,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:b&&JSON.stringify(b)});
+async function pull(){if(!cfg.token)return;setSt('Loading…');try{const r=await gh('GET');if(r.status==404){sha=null;setSt('Synced (new file)');return}
+ if(!r.ok)throw 0;const j=await r.json();sha=j.sha;db=JSON.parse(dec(j.content));localStorage.setItem('cc-db',JSON.stringify(db));setSt('Synced')}catch(e){setSt('Offline: showing local copy')}render()}
+async function push(){try{const b={message:'update '+new Date().toISOString(),content:enc(JSON.stringify(db,null,1))};if(sha)b.sha=sha;
+ const r=await gh('PUT',b);if(r.status==409||r.status==422){setSt('Out of sync: tap ⟳ to reload');return}if(!r.ok)throw 0;sha=(await r.json()).content.sha;setSt('Synced')}catch(e){setSt('Not synced (offline?)')}}
+function save(){localStorage.setItem('cc-db',JSON.stringify(db));render();if(!cfg.token)return setSt('Saved on this device only');setSt('Saving…');clearTimeout(timer);timer=setTimeout(push,700)}
+const lastPrice=()=>{const p={};Object.keys(db.months).sort().forEach(k=>db.months[k].items.forEach(i=>p[i.name.toLowerCase()]=i.price));return p};
+const allNames=(f)=>[...new Set(Object.values(db.months).flatMap(m=>m[f].map(x=>x.name)))].sort();
+const opts=a=>a.map(n=>`<option value="${esc(n)}">`).join('');
+function render(){const m=M(),col=sum(m.donors,d=>+d.amount),sp=sum(m.items,i=>i.price*i.qty),bal=r2(col-sp);
+ const keys=[...new Set([...Object.keys(db.months),cur])].sort().reverse();
+ $('#ms').innerHTML=keys.map(k=>`<option value="${k}" ${k==cur?'selected':''}>${mname(k)}</option>`).join('');
+ $('#stats').innerHTML=`<div class=stat><small>Collected</small><b>${rm(col)}</b></div><div class=stat><small>Spent</small><b>${rm(sp)}</b></div><div class=stat><small>Balance</small><b class="${bal<0?'neg':''}">${rm(bal)}</b></div>`;
+ $('#tabs').innerHTML=[['donors','Donors'],['shop','Shopping'],['sum','Summary']].map(([k,l])=>`<button data-act=tab data-v=${k} class="${view==k?'on':''}">${l}</button>`).join('');
+ let h='';
+ if(view=='donors'){h=`<form id=fd class=card><input id=n list=dn placeholder="Donor name" required autocomplete=off><input id=a type=number inputmode=decimal step=0.01 min=0 placeholder="Amount (RM)" required><button class=p>Add donation</button></form><datalist id=dn>${opts(allNames('donors'))}</datalist>
+ <div class=card>${m.donors.map(d=>`<div class=item data-act=ed data-id=${d.id}><span>${esc(d.name)}</span><span>${rm(d.amount)} <button class=x data-act=del data-id=${d.id}>×</button></span></div>`).join('')||'<span class=mu>No donations yet.</span>'}<div class=tot><span>${m.donors.length} donors</span><span>${rm(col)}</span></div></div>`}
+ if(view=='shop'){const e=m.items.find(i=>i.id==editId)||{name:'',price:'',qty:1};
+ h=`<form id=fi class=card><input id=n list=dn value="${esc(e.name)}" placeholder="Item" required autocomplete=off><div class=row><input id=p type=number inputmode=decimal step=0.01 min=0 value="${e.price}" placeholder="Unit price" required><input id=q type=number inputmode=numeric step=any min=0 value="${e.qty}" placeholder="Qty" required></div>
+ <div class=tot><span>Amount</span><b id=amt>${rm(e.price*e.qty)}</b></div><button class=p>${editId?'Save changes':'Add item'}</button>${editId?'<button type=button data-act=cancel>Cancel</button>':''}</form><datalist id=dn>${opts(allNames('items'))}</datalist>
+ <div class=card>${m.items.map(i=>`<div class=item data-act=ed data-id=${i.id}><span>${esc(i.name)}<br><span class=mu>${i.qty} × ${rm(i.price)}</span></span><span>${rm(i.price*i.qty)} <button class=x data-act=del data-id=${i.id}>×</button></span></div>`).join('')||'<span class=mu>Nothing bought yet.</span>'}<div class=tot><span>Total spent</span><span>${rm(sp)}</span></div></div>`}
+ if(view=='sum'){h=`<div class=card><input id=c value="${esc(m.center)}" placeholder="Care centre name"><b>${mname(cur)}'s Charity Donation</b>
+ <table><tr><th>Item</th><th>Quantity</th></tr>${m.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td></tr>`).join('')}</table>
+ <div class=tot><span>Total spent</span><span>${rm(sp)}</span></div><div class=tot><span>Collected funds</span><span>${rm(col)}</span></div><div class=tot><span>Balance</span><span class="${bal<0?'neg':''}">${rm(bal)}</span></div></div>
+ <div class=row><button class=p data-act=copy>Copy for sharing</button><button data-act=csv style="white-space:nowrap">CSV</button></div>`}
+ $('#app').innerHTML=h}
+function text(){const m=M();return `${mname(cur)}'s Charity Donation${m.center?'\nCentre: '+m.center:''}\n\nItem - Quantity\n${m.items.map(i=>`${i.name} - ${i.qty}`).join('\n')}\n\nTotal spent: ${rm(sum(m.items,i=>i.price*i.qty))}\nCollected funds: ${rm(sum(m.donors,d=>+d.amount))}`}
+function csv(){const m=M(),q=s=>'"'+String(s).replace(/"/g,'""')+'"';return '\ufeff'+['Item,Unit Price,Quantity,Amount',...m.items.map(i=>[q(i.name),i.price,i.qty,r2(i.price*i.qty)]),'','Donator,Amount',...m.donors.map(d=>[q(d.name),d.amount])].join('\n')}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const m=M(),id=t.dataset.id,a=t.dataset.act;
+ if(a=='del'){e.stopPropagation();if(confirm('Delete this entry?')){const f=view=='donors'?'donors':'items';m[f]=m[f].filter(x=>x.id!=id);save()}}
+ else if(a=='tab'){view=t.dataset.v;editId=null;render()}
+ else if(a=='cancel'){editId=null;render()}
+ else if(a=='ed'){if(view=='shop'){editId=id;render();$('#n').focus()}else{const d=m.donors.find(x=>x.id==id),v=prompt('Amount for '+d.name,d.amount);if(v!==null&&!isNaN(v)&&v!==''){d.amount=+v;save()}}}
+ else if(a=='copy'){try{await navigator.clipboard.writeText(text());t.textContent='Copied ✓'}catch(_){prompt('Copy this:',text())}}
+ else if(a=='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));l.download='charity-'+cur+'.csv';l.click()}});
+document.addEventListener('submit',e=>{if(e.target.id=='cf')return;e.preventDefault();const m=M();
+ if(e.target.id=='fd'){m.donors.push({id:uid(),name:$('#n').value.trim(),amount:+$('#a').value});save();$('#n').focus()}
+ if(e.target.id=='fi'){const o={name:$('#n').value.trim(),price:+$('#p').value,qty:+$('#q').value},x=m.items.find(i=>i.id==editId);if(x)Object.assign(x,o);else m.items.push({id:uid(),...o});editId=null;save();$('#n')&&$('#n').focus()}});
+document.addEventListener('input',e=>{if(view!='shop'||!$('#amt'))return;if(e.target.id=='n'&&!$('#p').value){const p=lastPrice()[e.target.value.trim().toLowerCase()];if(p!=null)$('#p').value=p}
+ $('#amt').textContent=rm($('#p').value*$('#q').value)});
+document.addEventListener('change',e=>{if(e.target.id=='c'){M().center=e.target.value.trim();save()}});
+$('#ms').onchange=e=>{cur=e.target.value;editId=null;render()};
+$('#nm').onclick=()=>{const k=Object.keys(db.months).sort().pop()||mk(new Date()),[y,m]=k.split('-'),n=mk(new Date(y,+m,1));if(!db.months[n]&&confirm('Create '+mname(n)+'?')){cur=n;M();save()}};
+$('#rl').onclick=()=>cfg.token?pull():setSt('Sync not set up');
+$('#cg').onclick=()=>{$('#co').value=cfg.owner||'';$('#cr').value=cfg.repo||'';$('#cp').value=cfg.path||'';$('#ct').value=cfg.token||'';$('#dlg').showModal()};
+$('#cf').onsubmit=()=>{cfg={owner:$('#co').value.trim(),repo:$('#cr').value.trim(),path:$('#cp').value.trim(),token:$('#ct').value.trim()};localStorage.setItem('cc-cfg',JSON.stringify(cfg));sha=null;pull()};
+cur=mk(new Date());render();pull();
+</script></body></html>
