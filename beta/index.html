@@ -48,12 +48,16 @@ a{color:var(--ac)}
 
 <dialog id="dlg"><form method="dialog" class="card" id="cf">
  <h3>Settings</h3>
- <span class="mu">Ask an organiser for the web app link and a PIN. The PIN decides what this phone can change.</span>
- <label>Web app link<input id="cu" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <div id="linkok" class="row" style="justify-content:space-between"><span class="mu">✓ Linked to the group's sync</span><button type="button" id="chg" style="padding:4px 10px;font-size:13px">Change link</button></div>
+ <div id="linkbox"><label>Web app link<input id="cu" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <span class="mu">Easier: open the invite link an organiser sends you, and this is filled in for you.</span></div>
  <label>PIN<input id="cp" type="password" inputmode="numeric" autocomplete="off"></label>
- <label>Your name<input id="cn" placeholder="Shown as recorded_by in the Sheet" autocomplete="name"></label>
+ <label>Your name<input id="cn" placeholder="Saved with each entry you make" autocomplete="name"></label>
  <span class="mu" id="cmsg"></span>
  <div class="row"><button type="button" id="cx">Cancel</button><button class="p" id="cs">Save and connect</button></div>
+ <div id="invbox" class="card" style="padding:10px 0 0;border-top:1px solid var(--bd);border-radius:0">
+  <button type="button" id="inv">Share invite link with friends</button>
+  <span class="mu">Friends tap the link, then type the PIN you give them and their name. Send the PIN separately.</span></div>
 </form></dialog>
 
 <dialog id="nmd"><form method="dialog" class="card" id="nmf">
@@ -271,7 +275,7 @@ function setSt(t) { $('#st').textContent = t; }
 function banner() {
   let h = '';
   const n = pendingCount();
-  if (!cfg.url || !cfg.pin) h = '<div class="bn off"><span>Not set up yet: add the web app link and PIN</span><button data-act="settings">Set up</button></div>';
+  if (!cfg.url || !cfg.pin) h = '<div class="bn off"><span>Not set up yet: enter your PIN and name</span><button data-act="settings">Set up</button></div>';
   else if (!navigator.onLine) h = `<div class="bn off">Offline: entries are saved on this phone${n ? ` (${n} waiting)` : ''} and sync when you are back online</div>`;
   else if (err) h = `<div class="bn err"><span>${esc(err)}</span><button data-act="sync">Retry</button></div>`;
   else if (held && n) h = `<div class="bn on"><span>${flash ? 'Back online · ' : ''}${n} unsynced ${n === 1 ? 'change' : 'changes'} on this phone</span><button data-act="sync" ${busy ? 'disabled' : ''}>${busy ? 'Syncing…' : 'Sync to cloud'}</button></div>`;
@@ -312,7 +316,7 @@ function render(keep) {
   if (!tabs.some(x => x[0] === view)) view = isOwner() ? 'donors' : 'shop';
   $('#tabs').innerHTML = tabs.length > 1 ? tabs.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${view === k ? 'on' : ''}">${l}</button>`).join('') : '';
   let h = '';
-  if (!role) h = `<div class="card"><h3>Welcome</h3><span class="mu">Open ⚙ settings, enter the web app link, your PIN and your name, then tap Save and connect. You need to be online the first time.</span><button class="p" data-act="settings">Open settings</button></div>`;
+  if (!role) h = `<div class="card"><h3>Welcome</h3><span class="mu">Enter the PIN an organiser gave you and your name, then tap Save and connect. You need to be online the first time.</span><button class="p" data-act="settings">Set up</button></div>`;
   else if (view === 'event') h = viewEvent();
   else if (view === 'donors') h = viewDonors();
   else if (view === 'shop') h = viewShop();
@@ -467,13 +471,37 @@ $('#nmf').onsubmit = () => {
   cur = m; view = 'event'; changed();
 };
 
-function openSettings() { $('#cu').value = cfg.url || ''; $('#cp').value = cfg.pin || ''; $('#cn').value = cfg.name || ''; $('#cmsg').textContent = ''; $('#dlg').showModal(); }
+/* Only Google Apps Script web app links are accepted, so a forwarded link cannot point the app (and your PIN) somewhere else. */
+const SCRIPT_RE = /^(https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec|http:\/\/(127\.0\.0\.1|localhost):\d+\/exec)$/;
+function inviteLink() {
+  const m = /[#&]setup=([^&]+)/.exec(location.hash); if (!m) return '';
+  try { const u = decodeURIComponent(m[1]).trim(); return SCRIPT_RE.test(u) ? u : ''; } catch (e) { return ''; }
+}
+const invited = inviteLink();   // kept in the address so an iPhone Home Screen copy is set up the same way
+function openSettings() {
+  const known = cfg.url || invited;
+  $('#cu').value = known || ''; $('#cp').value = cfg.pin || ''; $('#cn').value = cfg.name || ''; $('#cmsg').textContent = '';
+  $('#linkbox').style.display = known ? 'none' : ''; $('#linkok').style.display = known ? '' : 'none';
+  $('#invbox').style.display = isOwner() && cfg.url ? '' : 'none'; $('#inv').textContent = 'Share invite link with friends';
+  $('#cx').style.display = cfg.url ? '' : 'none';
+  $('#dlg').showModal();
+  (known ? $('#cp') : $('#cu')).focus();
+}
+$('#chg').onclick = () => { $('#linkbox').style.display = ''; $('#linkok').style.display = 'none'; $('#cu').focus(); };
+$('#inv').onclick = async () => {
+  const link = location.origin + location.pathname + '#setup=' + encodeURIComponent(cfg.url);
+  const msg = 'Charity Tracker: tap this link, then enter the PIN I send you and your name.';
+  if (navigator.share) { try { await navigator.share({ title: 'Charity Tracker', text: msg, url: link }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(msg + '\n' + link); $('#inv').textContent = 'Invite link copied ✓'; }
+  catch (e) { prompt('Copy this invite link:', link); }
+};
 $('#cg').onclick = openSettings;
 $('#cx').onclick = () => $('#dlg').close();
 $('#cf').onsubmit = async e => {
   e.preventDefault();
   const n = { url: $('#cu').value.trim(), pin: $('#cp').value.trim(), name: $('#cn').value.trim() };
-  if (!/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(n.url) || !n.pin || !n.name) { $('#cmsg').textContent = 'Please fill in the link, PIN and your name.'; return; }
+  if (!SCRIPT_RE.test(n.url)) { $('#linkbox').style.display = ''; $('#linkok').style.display = 'none'; $('#cmsg').textContent = 'That is not a Google Apps Script web app link (it should end in /exec).'; return; }
+  if (!n.pin || !n.name) { $('#cmsg').textContent = 'Please enter the PIN and your name.'; return; }
   const old = cfg; cfg = n; $('#cmsg').textContent = 'Connecting…'; $('#cs').disabled = true;
   try {
     const r = await api({ action: 'whoami' });
