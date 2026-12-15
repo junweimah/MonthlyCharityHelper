@@ -1,114 +1,114 @@
 # Monthly Charity Tracker
 
-A small mobile-friendly web page for our monthly charity donations. It records who donated, what was bought, and shows the totals and the summary to send to contributors. It replaces the monthly tabs in the Excel sheet.
+A mobile-friendly web app for our monthly charity donations to old folks homes, orphanages and other centres. Organisers record the event, donors and shopping. Friends who help on shopping day record what they buy. Everything is saved to a Google Sheet, and receipt and visit photos go to Google Drive.
 
-- **Donors tab:** donor name + amount.
-- **Shopping tab:** item, unit price, quantity, with the amount calculated instantly.
-- **Summary tab:** item and quantity list, total spent, collected funds and balance. "Copy for sharing" copies it as text, "CSV" downloads the month for Excel.
-- **Header:** Collected, Spent and Balance are always visible.
-
-Page: https://junweimah.github.io/MonthlyCharityHelper/
+App: `https://<username>.github.io/<this-repo>/`
 
 ## How it works
 
 | Part | Where | Notes |
 |---|---|---|
-| The page (`index.html`) | **this public repo**, served by GitHub Pages | Contains no data and no secrets |
-| The data (`data.json`) | a **separate private repo** | Donor names and amounts live only here |
-| Access | a GitHub token typed into the page | Saved only in that device's browser, never in this repo |
+| The app (`index.html`) | this repo, served by GitHub Pages | Contains no data, no PINs and no script link |
+| Sync script | "Charity Backend Script" (Google Apps Script) in the Monthly Charity folder | Checks the PIN, saves entries, uploads photos |
+| Data | One Google Sheet per year, e.g. "Charity Tracker 2026" | One tab per month, "01 Jan" to "12 Dec" |
+| Photos | Month folders in Google Drive | Receipts and Visits, one folder each per month |
 
-The page reads and writes `data.json` through the GitHub API. Every save is a commit in the private data repo, so there is a full history and nothing is lost if you make a mistake.
+```
+Monthly Charity/
+  Charity Backend Script
+  2026/
+    Charity Tracker 2026
+    12 Dec/
+      Receipts/
+      Visits/
+  2027/
+    ...
+```
 
-## Working offline, and syncing between phones
+The script creates new month tabs, month folders and next year's Sheet and folder by itself the first time they are needed.
 
-- **Offline:** an amber banner says you are offline. Keep entering data; it is saved on the phone.
-- **Back online:** a green banner appears. If this phone has unsynced entries, tap **Sync to cloud**. (Entries made while online sync by themselves within a second or two.)
-- **Several phones:** sync is a *merge*, not an overwrite. Each donor, item and deletion is merged by its own ID, so entries from phone A that are already in the cloud are kept and downloaded to phone B, while B's new entries are uploaded.
-- **Same entry edited on two phones:** the most recent edit wins (based on each phone's clock, so keep automatic date and time on).
-- **Summary tab, grouping:** tick several items (e.g. same item, different brand or size) and tap **Group selected**. They show as one line with the quantities added up. Money is unaffected, because every item keeps its own price. The group is shared across devices; **⊘** ungroups it and tapping the name renames it.
+## Who can do what
 
-## First-time setup
+| | Organiser PIN (us two) | Contributor PIN (friends) |
+|---|---|---|
+| Months | All months, past and present; can create new ones | Only the latest open month |
+| Event details | Edit | Not shown |
+| Donors | Add, edit, delete | Not shown; only the total collected |
+| Shopping | Add, edit, delete | Add, edit, delete |
+| Summary, share as image | Yes | Not shown |
+| Photos | Add receipts and visit photos | Not shown |
 
-1. Open the page link above.
-2. Tap the gear icon and fill in:
-   - **GitHub username**
-   - **Data repo name** (the private repo)
-   - **File path** (leave empty for `data.json`)
-   - **Token** (see below)
-3. Tap **Save & load**. The status line under the month picker should say "Synced".
+A contributor's phone never receives donor names, past months or photos.
 
-Repeat on every device you use (phone, PC). Each device keeps its own settings.
+## Setting up a phone
 
-### iPhone
-Open the page in Safari, tap Share, then **Add to Home Screen**, and enter the settings inside the home-screen app. Use that icon from then on. A normal Safari tab can lose its saved settings after a week or so of non-use.
+**Organisers:** open the app and enter the web app link, the organiser PIN and your name in ⚙ Settings. The web app link comes from the script: Deploy → Manage deployments.
 
-## If the token changed or expired
+**Friends:** in your own app, open ⚙ Settings → **Share invite link with friends** and send it, then send the contributor PIN in a separate message. They tap the link and type only the PIN and their name.
 
-Fine-grained tokens expire, and a token stops working if you delete or regenerate it. When that happens the banner shows **"Sync failed: token rejected, check ⚙ settings"**. (No internet shows the amber **Offline** banner instead.)
+**iPhone:** add the app to the Home Screen (Share → Add to Home Screen) while it shows the invite address, then use that icon. A Home Screen app keeps its own settings, separate from Safari.
 
-**Nothing is lost:** entries made while not synced stay on that phone. Once the token works, tap **Sync to cloud** and they are merged into the cloud.
+## Each month
 
-### 1. Create a new token
-1. On GitHub: profile picture, then **Settings**, then **Developer settings**, then **Personal access tokens**, then **Fine-grained tokens**, then **Generate new token**.
-2. Give it a name (e.g. `charity-tracker`) and set an expiry. Put the date in your calendar so you can renew it in time.
-3. **Repository access:** choose **Only select repositories** and pick the **private data repo** only.
-4. **Permissions:** under *Repository permissions*, set **Contents** to **Read and write**. Leave everything else as it is.
-5. Click **Generate token** and copy it right away. GitHub only shows it once.
+1. **New month:** tap **+**, pick the month and fill in the **Event** tab: centre name, type, address, contact, donation date and notes. The month's Sheet tab and Drive folders are created on the next sync.
+2. **Donors:** add each donor and amount. Tap an entry to change the amount, and × to delete it.
+3. **Shopping day:** enter the item, unit price and quantity (− and + adjust it). The amount calculates as you type. Each entry shows who recorded it. Add receipt photos at the bottom of the Shopping tab.
+4. **Summary:** tick lines that are the same item in different brands or sizes and tap **Group selected** to combine them; ⊘ ungroups. **Share as image** makes a picture of the item and quantity list with total spent and collected funds. On a phone it opens the share sheet for WhatsApp; on a computer it copies the image.
+5. **Visit photos:** add donation and visit photos on the Summary tab.
+6. **Close the month:** tick "Month closed" on the Event tab. Contributors then see the next open month.
 
-### 2. Put it into the page, on every device
-1. Open the page (on iPhone, the home-screen icon).
-2. Tap the gear icon, replace the token, and tap **Save & load**.
-3. The status line should say "Synced". If it still fails, check the troubleshooting table below.
+The header always shows **Collected**, **Spent** and **Balance** (Collected minus Spent). A negative balance shows in red with a minus sign. We spend any leftover on extra items, and organisers cover any shortfall.
 
-### 3. Revoke the old token
-In the same GitHub page (Fine-grained tokens), delete the old token so it can no longer be used.
+## Syncing and working offline
+
+- **While online:** each entry is saved within about a second. The app also checks for other people's entries every 30 seconds; the countdown under the month shows when the next check is due.
+- **Offline:** an amber banner says so. Keep entering; entries are kept on the phone and marked **Unsynced**.
+- **Back online:** a green banner shows how many changes are waiting. Tap **Sync to cloud**.
+- **Several phones:** entries are merged one by one, so nobody's entries are overwritten. If two phones edit the same entry, the later edit wins. Keep the phone's date and time set to automatic.
+- **⟳ button:** reloads everything from the Sheet. Use it after editing the Sheet by hand.
+
+## Photo names
+
+| Kind | Folder | Name |
+|---|---|---|
+| Receipt | `<year>/<month>/Receipts` | `20261227_receipt_01.jpg`, `_02`, … |
+| Donation or visit | `<year>/<month>/Visits` | `20261227_donation_01.jpg`, `_02`, … |
+
+The date is the day the photo was taken. Photos are shrunk to about 300 KB before uploading. Photos taken offline upload after **Sync to cloud**.
+
+## The Sheet
+
+Each month tab has the event details and totals at the top, then side by side: Purchases, Donations, Donation summary and Photos. Columns used for syncing are hidden.
+
+- **Safe to change by hand:** formatting, and the event details in column B. Tap ⟳ on phones afterwards.
+- **Change through the app:** rows in the tables. They carry hidden IDs and edit times that keep phones in step, and a warning appears if you edit them.
+- **Template tab:** every new month is copied from it. Change its layout only together with the script.
+
+## Changing a PIN
+
+In the script, go to Project Settings → Script properties and edit `OWNER_PIN` or `CONTRIBUTOR_PIN`. The change works immediately; you do not need to redeploy. Phones then show "PIN not accepted" until the new PIN is entered in ⚙ Settings. Change the contributor PIN if a helper stops helping.
+
+## Updating the script
+
+Paste the new code, save, then go to **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. Always edit the existing deployment. A new deployment gets a new link, and every phone and invite would stop working.
 
 ## Troubleshooting
 
-| Symptom | Likely cause and fix |
+| What you see | What to do |
 |---|---|
-| "Sync failed: token rejected" | Token is wrong, expired, or doesn't have **Contents: Read and write** on the **data repo**. Create a new one as above. |
-| "Sync failed: conflict, try again" | Two devices saved at the same moment. Tap **Retry**; nothing is lost. |
-| Page shows no months after setup | Check the username, repo name and file path in the gear menu. The path must match the file in the data repo exactly (default `data.json`). |
-| Settings are gone on iPhone | Open the home-screen app (not a Safari tab) and enter them again. |
+| "PIN not accepted, check ⚙ settings" | The PIN was changed or mistyped. Re-enter it in Settings. |
+| "Could not reach the sync script" | No internet, or the script link changed. Check the connection, then the link in Settings. |
+| "No open charity month" (contributor) | An organiser needs to create the month, or untick "Month closed". |
+| An edit made in the Sheet is not showing | Tap ⟳. The 30-second check only notices changes made through the app. |
+| Settings lost on iPhone | Open the Home Screen icon (not Safari), or tap the invite link again. |
+| Photo shows "Open in Drive" without a picture | It was taken on another phone, and this phone is not signed in to Google. The photo is safe in Drive. |
 
-## Data format
+## Backups
 
-`data.json` in the private repo looks like this. Records may also carry `u` (last-edited time), `del` (deleted marker, kept so deletions sync) and a month may have `groups`. Don't edit the file by hand while phones have unsynced entries; use the page instead.
+- **Monthly:** once a month, in the year's Sheet, choose File → Download → Microsoft Excel (.xlsx) and keep the file.
+- **Version history:** Google Sheets keeps it (File → Version history), so earlier states can be restored.
 
-```json
-{
-  "months": {
-    "2026-11": {
-      "center": "Care centre name",
-      "donors": [{ "id": "a1b2c3", "name": "Name", "amount": 100 }],
-      "items":  [{ "id": "d4e5f6", "name": "Rice", "price": 30.9, "qty": 14 }]
-    }
-  }
-}
-```
+## Files in this repo
 
-Balance is calculated as total donations minus the sum of price x quantity of all items. Fixed deductions such as biscuits are entered as normal shopping items.
-
-## Importing the old Excel data
-
-`import_excel.py` converts the Excel workbook into `data.json`:
-
-```
-pip install openpyxl
-python import_excel.py 2026_Charity_Expenses.xlsx --reconcile
-```
-
-To add Excel months to an existing file without touching months already in it:
-
-```
-python import_excel.py 2026_Charity_Expenses.xlsx --existing data.json -o data.json --reconcile
-```
-
-Use `--overwrite` to replace months that already exist. `--reconcile` adds one line per month where the Excel "Total expenses" was typed by hand and differs from the itemised sum, so balances match the Excel.
-
-## Security notes
-
-- Never commit a token, or `data.json`, to this public repo.
-- Anyone who has the token can read and edit the donor data, so don't enter it on shared devices.
-- The token is limited to the data repo only, so it can't touch anything else in your GitHub account.
+- `index.html`: the whole app.
+- `README.md`: this file.
