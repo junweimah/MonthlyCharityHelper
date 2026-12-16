@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Charity dashboard</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;
+ --bg:#f5f5f2;--sf:#fff;--tx:#141614;--mu:#626662;--ln:#e8e8e3;--field:#f3f3f0;--ac:#0d6b4f;--ac-soft:#dcefe6;--bad:#c0352a;
+ /* chart roles: validated categorical slots 1-3, diverging pair, blue sequential ramp */
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--pos:#257de0;--neg:#ec4647;--grid:#ececE8;
+ --i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ --i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+ --i-sync:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
+ --i-out:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E");
+ --i-app:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+ --i-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Geist,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ac-soft)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.mu{color:var(--mu)}
+.ico::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+
+/* sign in */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login form{width:min(400px,100%);background:var(--sf);border-radius:22px;padding:28px;display:grid;gap:14px;box-shadow:0 1px 2px rgba(20,22,20,.04),0 12px 40px rgba(20,22,20,.07)}
+.login h1{margin:0;font-size:24px;letter-spacing:-.02em}
+.login label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mu)}
+.login input{font-size:16px;border:1px solid transparent;border-radius:12px;padding:12px 14px;background:var(--field);width:100%}
+.login input:focus{outline:none;background:var(--sf);border-color:var(--ac);box-shadow:0 0 0 4px var(--ac-soft)}
+.btn-p{background:var(--ac);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:600;font-size:16px;box-shadow:0 4px 12px rgba(13,107,79,.22)}
+.btn-p:disabled{opacity:.55}
+.msg{min-height:20px;font-size:14px;color:var(--bad)}
+.login a{color:var(--ac);font-weight:550;text-underline-offset:3px;font-size:14px}
+
+/* header + filters */
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.97);border-bottom:1px solid var(--ln)}
+.hwrap{max-width:1200px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.htop{display:flex;align-items:center;gap:6px}
+.htop h1{margin:0 auto 0 0;font-size:21px;font-weight:650;letter-spacing:-.02em}
+.upd{font-size:12.5px;color:var(--mu);margin-right:6px;white-space:nowrap}
+@media (max-width:519px){.upd{display:none}.htop h1{font-size:19px;white-space:nowrap}}
+.ib{width:38px;height:38px;border:0;border-radius:11px;background:transparent;display:inline-grid;place-items:center;color:var(--tx);text-decoration:none}
+.ib:hover{background:var(--field)}
+.filters{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin-left:-2px}
+.filters::-webkit-scrollbar{display:none}
+.dd{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:7px 10px 7px 13px;font-size:14px;white-space:nowrap}
+.dd .ddl{color:var(--mu)}
+.dd .ddv{font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.dd::after{content:"";width:14px;height:14px;background:var(--mu);-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat}
+.dd.set{background:var(--ac-soft);border-color:transparent}
+.dd:hover{border-color:#cfd0ca}
+.reset{flex:none;border:0;background:transparent;color:var(--ac);font-weight:600;font-size:14px;padding:7px 6px}
+
+/* floating list for every dropdown */
+#pop{position:fixed;z-index:50;background:var(--sf);border-radius:16px;padding:6px;width:min(320px,calc(100vw - 20px));max-height:min(62vh,440px);display:flex;flex-direction:column;
+ box-shadow:0 0 0 1px rgba(20,22,20,.06),0 18px 48px -8px rgba(20,22,20,.28);animation:pop .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+#pop .srch{position:relative;margin:2px 2px 6px}
+#pop .srch input{width:100%;border:0;border-radius:10px;background:var(--field);padding:10px 12px 10px 36px;font-size:16px}
+#pop .srch input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ac)}
+#pop .srch::before{content:"";position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;background:var(--mu);-webkit-mask:var(--i-search) center/contain no-repeat;mask:var(--i-search) center/contain no-repeat}
+#pop .opts{overflow-y:auto;overscroll-behavior:contain}
+#pop .grp{font-size:12px;font-weight:600;color:var(--mu);padding:10px 12px 4px}
+#pop .opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:10px;padding:10px 12px;text-align:left;font-size:15px}
+#pop .opt:hover,#pop .opt:focus-visible{background:var(--field);outline:none}
+#pop .opt .os{margin-left:auto;font-size:12.5px;color:var(--mu)}
+#pop .opt[aria-selected=true]{font-weight:600}
+#pop .opt[aria-selected=true]::before{content:"";flex:none;width:16px;height:16px;background:var(--ac);-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+#pop .opt[aria-selected=false]::before{content:"";flex:none;width:16px}
+#pop .none{padding:12px;color:var(--mu);font-size:14px}
+
+/* layout */
+main{max-width:1200px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:16px}
+.cols{display:grid;gap:16px}
+@media (min-width:960px){.cols{grid-template-columns:1fr 1fr}main{padding:24px 24px 60px}.hwrap{padding-left:24px;padding-right:24px}}
+.card{background:var(--sf);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(20,22,20,.04),0 6px 20px rgba(20,22,20,.04);min-width:0;transition:opacity .2s}
+.card h2{margin:0;font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+.card .sub{margin:3px 0 0;font-size:13.5px;color:var(--mu)}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;background:var(--c)}
+.legend i.sq{width:10px;height:10px;border-radius:3px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg:focus-visible{outline-offset:4px}
+.note{font-size:14px;color:var(--mu);padding:28px 4px;text-align:center}
+.busy .card{opacity:.55}
+.err{background:#fbe3e1;color:#8e231b;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.err button{border:0;background:#fff;border-radius:9px;padding:6px 12px;font-weight:600}
+
+/* stat line */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);row-gap:6px;background:var(--sf);border-radius:18px;padding:14px 4px;box-shadow:0 1px 2px rgba(20,22,20,.04),0 6px 20px rgba(20,22,20,.04)}
+.stat{padding:6px 14px;border-left:1px solid var(--ln);min-width:0}
+.stat:nth-child(2n+1){border-left:0}
+.stat b{font-size:18px}
+@media (min-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.stat:nth-child(2n+1){border-left:1px solid var(--ln)}.stat:nth-child(3n+1){border-left:0}.stat b{font-size:20px}}
+.stat small{display:block;font-size:12.5px;color:var(--mu)}
+.stat b{display:block;font-size:20px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat em{display:block;font-style:normal;font-size:12.5px;color:var(--mu)}
+@media (min-width:960px){.stats{grid-template-columns:repeat(6,1fr)}.stat:nth-child(n){border-left:1px solid var(--ln)}.stat:first-child{border-left:0}}
+.neg{color:var(--bad)}
+
+/* svg chart parts */
+.ax{font-size:11.5px;fill:var(--mu);font-family:inherit}
+.gl{stroke:var(--grid);stroke-width:1}
+.base{stroke:#cfd0ca;stroke-width:1}
+.xh{stroke:#9b9e99;stroke-width:1}
+
+/* horizontal bars */
+.hb{display:grid;gap:2px}
+.hbr{display:grid;grid-template-columns:minmax(90px,34%) 1fr;align-items:center;gap:10px;padding:4px 6px;border-radius:8px;cursor:default}
+.hbr:hover,.hbr:focus-visible{background:var(--field);outline:none}
+.hbr .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbr .tr{display:flex;align-items:center;gap:8px;min-width:0}
+.hbr .bar{height:14px;border-radius:0 4px 4px 0;background:var(--c,var(--s1));flex:none;min-width:2px}
+.hbr .v{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hbr.dim{opacity:.35}
+.hbr.hl .nm{font-weight:650}
+.more{border:0;background:transparent;color:var(--ac);font-weight:600;font-size:14px;padding:8px 6px 0}
+
+/* heatmap */
+.hm{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hm table{border-collapse:separate;border-spacing:2px}
+.hm th{font-weight:500;font-size:11.5px;color:var(--mu);text-align:center;white-space:nowrap}
+.hm th.n,.hm td.n{position:sticky;left:0;background:var(--sf);text-align:left;font-size:13px;color:var(--tx);padding-right:10px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.hm td.c{width:26px;min-width:22px;height:22px;border-radius:5px;background:#f1f1ee}
+.hm td.c[data-v]{cursor:default}
+.hm td.c:hover{outline:2px solid var(--tx);outline-offset:-1px}
+.hm tr.hl td.n{font-weight:650}
+.ramp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.ramp i{width:16px;height:10px;border-radius:3px}
+
+/* tables */
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12px;font-weight:600;color:var(--mu);text-align:left;padding:8px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+table.t td{padding:10px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tbody tr.go{cursor:pointer}
+table.t tbody tr.go:hover{background:#fafaf8}
+table.t .cn{max-width:320px;min-width:170px}
+table.t td.mu{white-space:nowrap}
+.open{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:#0a5039;background:var(--ac-soft);border-radius:999px;padding:1px 7px;vertical-align:1px}
+details.tv{margin-top:10px}
+details.tv summary{cursor:pointer;color:var(--mu);font-size:13px;font-weight:500;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.tv summary::-webkit-details-marker{display:none}
+details.tv summary::after{content:"";width:12px;height:12px;background:currentColor;-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat}
+details.tv[open] summary::after{transform:rotate(180deg)}
+details.tv .tw{margin-top:8px;max-height:340px;overflow:auto}
+.pick{display:flex;align-items:center;gap:8px}
+
+/* tooltip */
+#tip{position:fixed;z-index:60;pointer-events:none;background:#141614;color:#fff;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:260px;opacity:0;transition:opacity .1s}
+#tip.on{opacity:1}
+#tip .th{font-size:12px;color:#b9bcb7;margin-bottom:4px}
+#tip .tr{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#tip .tr i{width:12px;height:3px;border-radius:2px;background:var(--c)}
+#tip .tr b{font-variant-numeric:tabular-nums;font-weight:650;margin-left:auto;padding-left:10px}
+#tip .tr span{color:#d9dbd7}
+#tip .tf{margin-top:5px;font-size:12px;color:#b9bcb7}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+ <form id="lf" novalidate>
+  <h1>Charity dashboard</h1>
+  <span class="mu" style="font-size:14.5px;margin-top:-6px">For organisers. Sign in with the organiser PIN.</span>
+  <label id="urlbox" hidden>Web app link<input id="lu" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+  <label>Organiser PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+  <div class="msg" id="lm" role="alert"></div>
+  <button class="btn-p" id="lb">Sign in</button>
+  <a href="./">Open the tracker app</a>
+ </form>
+</div>
+
+<div id="dash" hidden>
+ <header><div class="hwrap">
+  <div class="htop">
+   <h1>Charity dashboard</h1>
+   <span class="upd" id="upd"></span>
+   <button class="ib ico" id="rf" style="--ic:var(--i-sync)" aria-label="Reload data" title="Reload data"></button>
+   <a class="ib ico" href="./" style="--ic:var(--i-app)" aria-label="Back to the tracker app" title="Back to the tracker app"></a>
+   <button class="ib ico" id="so" style="--ic:var(--i-out)" aria-label="Sign out" title="Sign out"></button>
+  </div>
+  <div class="filters" id="filters" role="toolbar" aria-label="Filters"></div>
+ </div></header>
+ <main id="main">
+  <div id="errbox"></div>
+  <section class="stats" id="stats" aria-label="Totals for the selected period"></section>
+
+  <section class="card" id="c-money">
+   <div class="chead"><div><h2>Collected and spent per month</h2><p class="sub" id="money-sub">Tap a month to look at it on its own.</p></div><div class="legend" id="money-legend"></div></div>
+   <div class="chart" id="money"></div>
+   <details class="tv"><summary>Show as table</summary><div class="tw" id="money-t"></div></details>
+  </section>
+
+  <section class="card" id="c-mine" hidden>
+   <div class="chead"><div><h2 id="mine-h">Given per month</h2><p class="sub" id="mine-sub"></p></div></div>
+   <div class="chart" id="mine"></div>
+   <details class="tv"><summary>Show as table</summary><div class="tw" id="mine-t"></div></details>
+  </section>
+
+  <section class="card" id="c-bal">
+   <div class="chead"><div><h2>Balance per month</h2><p class="sub">Above the line: more collected than spent. Below: organisers covered the difference.</p></div>
+    <div class="legend"><span><i class="sq" style="--c:var(--pos)"></i>Left over</span><span><i class="sq" style="--c:var(--neg)"></i>Covered by organisers</span></div></div>
+   <div class="chart" id="bal"></div>
+   <details class="tv"><summary>Show as table</summary><div class="tw" id="bal-t"></div></details>
+  </section>
+
+  <div class="cols">
+   <section class="card">
+    <div class="chead"><div><h2 id="donors-h">Donations by person</h2><p class="sub" id="donors-sub"></p></div></div>
+    <div class="hb" id="donors"></div>
+    <details class="tv"><summary>Show as table</summary><div class="tw" id="donors-t"></div></details>
+   </section>
+   <section class="card">
+    <div class="chead"><div><h2>Donors per month</h2><p class="sub">People who gave, split into first-time and returning donors.</p></div>
+     <div class="legend"><span><i class="sq" style="--c:var(--s1)"></i>Returning</span><span><i class="sq" style="--c:var(--s3)"></i>First time</span></div></div>
+    <div class="chart" id="dpm"></div>
+    <details class="tv"><summary>Show as table</summary><div class="tw" id="dpm-t"></div></details>
+   </section>
+  </div>
+
+  <section class="card">
+   <div class="chead"><div><h2>Who gives when</h2><p class="sub">Each square is one person in one month; darker means more. Biggest givers first.</p></div><div class="ramp" id="ramp"></div></div>
+   <div class="hm" id="hm"></div>
+  </section>
+
+  <div class="cols">
+   <section class="card">
+    <div class="chead"><div><h2>What we buy most</h2><p class="sub" id="items-sub">By amount spent. Spending is shared, so the donor filter does not change it.</p></div></div>
+    <div class="hb" id="items"></div>
+    <details class="tv"><summary>Show as table</summary><div class="tw" id="items-t"></div></details>
+   </section>
+   <section class="card">
+    <div class="chead"><div><h2>Price watch</h2><p class="sub">Average unit price paid each month, for items bought in three or more months.</p></div><div class="pick" id="pw-pick"></div></div>
+    <div class="chart" id="pw"></div>
+    <details class="tv"><summary>Show as table</summary><div class="tw" id="pw-t"></div></details>
+   </section>
+  </div>
+
+  <section class="card">
+   <div class="chead"><div><h2>Visits</h2><p class="sub">Tap a row to look at that month on its own.</p></div></div>
+   <div class="tw" id="visits"></div>
+  </section>
+ </main>
+</div>
+
+<div id="pop" hidden></div>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+'use strict';
+/* ---------------- basics ---------------- */
+const K = 'ct2:';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r2 = x => Math.round((+x || 0) * 100) / 100;
+const fmt = (n, d = 2) => Math.abs(r2(n)).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
+const rm = (n, d = 2) => (r2(n) < 0 ? '-' : '') + 'RM ' + fmt(n, d);
+const rm0 = n => rm(n, Math.abs(n) >= 1000 ? 0 : 2);
+const mdate = k => new Date(+k.slice(0, 4), +k.slice(5) - 1, 1);
+const mlong = k => mdate(k).toLocaleString('en', { month: 'long', year: 'numeric' });
+const mshort = k => mdate(k).toLocaleString('en', { month: 'short' });
+const mmy = k => mdate(k).toLocaleString('en', { month: 'short', year: 'numeric' });
+const addM = (k, n) => { const d = mdate(k); d.setMonth(d.getMonth() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+function load(store, k, d) { try { const v = store.getItem(K + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function keep(store, k, v) { try { v == null ? store.removeItem(K + k) : store.setItem(K + k, JSON.stringify(v)); } catch (e) {} }
+
+/* ---------------- sign in ---------------- */
+/* Only Google Apps Script web app links are accepted, as in the app. */
+const SCRIPT_RE = /^(https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec|http:\/\/(127\.0\.0\.1|localhost):\d+\/exec)$/;
+const appCfg = load(localStorage, 'cfg', {});      // the tracker app's saved link, when this browser has it
+let url = load(sessionStorage, 'dash-url', '') || (SCRIPT_RE.test(appCfg.url || '') ? appCfg.url : '');
+let pin = load(sessionStorage, 'dash-pin', '');      // kept only until this tab is closed
+
+async function api(body, p = pin, u = url) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+  let r;
+  try {
+    r = await fetch(u, { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({}, body, { pin: p, name: appCfg.name || 'Dashboard', device: 'dashboard' })) });
+  } catch (e) { throw new Error(navigator.onLine ? 'Could not reach the sync script.' : 'You are offline.'); }
+  finally { clearTimeout(to); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('Unexpected reply. Check the web app link.'); }
+  if (!j.ok) throw new Error(j.error === 'bad_pin' ? 'That PIN was not accepted.' : (j.error || 'The request failed.'));
+  return j;
+}
+function showLogin(msg) {
+  $('#dash').hidden = true; $('#login').hidden = false;
+  $('#urlbox').hidden = !!url; $('#lm').textContent = msg || ''; $('#lp').value = '';
+  setTimeout(() => (url ? $('#lp') : $('#lu')).focus(), 50);
+}
+$('#lf').onsubmit = async e => {
+  e.preventDefault();
+  const u = url || $('#lu').value.trim(), p = $('#lp').value.trim();
+  if (!SCRIPT_RE.test(u)) { $('#urlbox').hidden = false; $('#lm').textContent = 'Paste the Google Apps Script web app link (it ends in /exec).'; return; }
+  if (!p) { $('#lm').textContent = 'Enter the organiser PIN.'; return; }
+  $('#lb').disabled = true; $('#lm').textContent = ''; $('#lb').textContent = 'Signing in…';
+  try {
+    const r = await api({ action: 'whoami' }, p, u);
+    if (r.role !== 'owner') throw new Error('The dashboard needs the organiser PIN, not the friends’ PIN.');
+    url = u; pin = p; keep(sessionStorage, 'dash-url', url); keep(sessionStorage, 'dash-pin', pin);
+    $('#login').hidden = true; $('#dash').hidden = false; loadData();
+  } catch (x) { $('#lm').textContent = x.message; }
+  $('#lb').disabled = false; $('#lb').textContent = 'Sign in';
+};
+$('#so').onclick = () => { pin = ''; keep(sessionStorage, 'dash-pin', null); DATA = null; showLogin('Signed out.'); };
+
+/* ---------------- data ---------------- */
+let DATA = null, loadedAt = 0, loading = false;
+const CENTRE_TYPES = ['Old folks home', 'Orphanage', 'Disability home', 'Other'];
+const NOT_SET = '(not set)';
+function shape(res) {
+  const d = res.data || {}, alive = r => r && !r.deleted;
+  const ev = {}; (d.events || []).forEach(e => { ev[e.month] = e; });
+  const don = (d.donations || []).filter(alive).filter(x => x.donor && +x.amount).map(x => ({ month: x.month, donor: String(x.donor).trim(), amount: +x.amount }));
+  const pur = (d.purchases || []).filter(alive).filter(x => x.item).map(x => {
+    const name = String(x.summary || x.item).trim().replace(/\s+/g, ' ');
+    return { month: x.month, item: String(x.item).trim(), name, key: name.toLowerCase(), price: +x.price || 0, qty: +x.qty || 0, amt: r2((+x.price || 0) * (+x.qty || 0)) };
+  });
+  const ms = new Set([...Object.keys(ev), ...don.map(x => x.month), ...pur.map(x => x.month)]);
+  const months = [...ms].filter(m => /^\d{4}-\d{2}$/.test(m) && (don.some(x => x.month === m) || pur.some(x => x.month === m) || (ev[m] && ev[m].centre))).sort();
+  const firstGift = {};   // first month each person ever gave, over all data
+  [...don].sort((a, b) => a.month < b.month ? -1 : 1).forEach(x => { if (!(x.donor in firstGift)) firstGift[x.donor] = x.month; });
+  return { ev, don, pur, months, firstGift };
+}
+async function loadData() {
+  if (loading) return; loading = true;
+  document.body.classList.add('busy'); $('#upd').textContent = DATA ? 'Reloading…' : 'Loading all months…'; $('#errbox').innerHTML = '';
+  try {
+    const res = await api({ action: 'sync', changes: { events: [], purchases: [], donations: [], photos: [] }, since: 0, full: true });
+    if (res.role && res.role !== 'owner') throw new Error('The dashboard needs the organiser PIN.');
+    DATA = shape(res); loadedAt = Date.now(); draw();
+  } catch (x) {
+    if (/PIN was not accepted/.test(x.message)) { loading = false; document.body.classList.remove('busy'); return showLogin(x.message); }
+    $('#errbox').innerHTML = ''; const b = el('div', { class: 'err', role: 'alert' }); b.append(el('span', {}, 'Could not load the data. ' + x.message));
+    const t = el('button', {}, 'Try again'); t.onclick = loadData; b.append(t); $('#errbox').append(b);
+  }
+  loading = false; document.body.classList.remove('busy'); stamp();
+}
+function stamp() { $('#upd').textContent = loadedAt ? 'Updated ' + new Date(loadedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; }
+$('#rf').onclick = loadData;
+
+/* ---------------- filters ---------------- */
+let F = Object.assign({ period: 'all', from: '', to: '', donor: '', type: '' }, load(localStorage, 'dash-f', {}));
+const saveF = () => keep(localStorage, 'dash-f', F);
+function range() {   // [from, to] months for the current period
+  const ms = DATA.months; if (!ms.length) return ['', ''];
+  const lo = ms[0], hi = ms[ms.length - 1];
+  if (F.period === 'all') return [lo, hi];
+  if (F.period === '12m') return [addM(hi, -11), hi];
+  if (/^y\d{4}$/.test(F.period)) return [F.period.slice(1) + '-01', F.period.slice(1) + '-12'];
+  let a = F.from || lo, b = F.to || hi; if (a > b) [a, b] = [b, a]; return [a, b];
+}
+const isOpen = m => !!(DATA.ev[m] && !DATA.ev[m].closed);
+const typeOf = m => (DATA.ev[m] && DATA.ev[m].centre_type) || NOT_SET;
+function scope() {   // the months every number on the page is about
+  const [a, b] = range();
+  return DATA.months.filter(m => m >= a && m <= b && (!F.type || typeOf(m) === F.type));
+}
+const periodLabel = () => {
+  if (F.period === 'all') return 'All time';
+  if (F.period === '12m') return 'Last 12 months';
+  if (/^y\d{4}$/.test(F.period)) return F.period.slice(1);
+  const [a, b] = range(); return a === b ? mlong(a) : mmy(a) + ' – ' + mmy(b);
+};
+function setMonth(m) { F.period = 'custom'; F.from = F.to = m; saveF(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function drawFilters() {
+  const box = $('#filters'); box.innerHTML = '';
+  const years = [...new Set(DATA.months.map(m => m.slice(0, 4)))].sort().reverse();
+  const mopts = [...DATA.months].reverse().map(m => ({ value: m, label: mlong(m), group: m.slice(0, 4) }));
+  box.append(dropdown({ label: 'Period', value: F.period, set: F.period !== 'all', options: [
+    { value: 'all', label: 'All time' }, { value: '12m', label: 'Last 12 months' },
+    ...years.map(y => ({ value: 'y' + y, label: y, group: 'Year' })), { value: 'custom', label: 'Custom range…', group: 'Custom' }],
+    text: periodLabel(), onPick: v => { F.period = v; if (v === 'custom') { const [a, b] = range(); F.from = F.from || a; F.to = F.to || b; } saveF(); draw(); } }));
+  if (F.period === 'custom') {
+    const [a, b] = range();
+    box.append(dropdown({ label: 'From', value: a, set: true, options: mopts, text: mmy(a), onPick: v => { F.from = v; if (F.to < v) F.to = v; saveF(); draw(); } }));
+    box.append(dropdown({ label: 'To', value: b, set: true, options: mopts, text: mmy(b), onPick: v => { F.to = v; if (F.from > v) F.from = v; saveF(); draw(); } }));
+  }
+  const totals = {}; DATA.don.forEach(x => { totals[x.donor] = (totals[x.donor] || 0) + x.amount; });
+  const people = Object.keys(totals).sort((x, y) => x.localeCompare(y));
+  box.append(dropdown({ label: 'Donor', value: F.donor, set: !!F.donor, search: true, text: F.donor || 'Everyone',
+    options: [{ value: '', label: 'Everyone' }, ...people.map(p => ({ value: p, label: p, sub: rm0(totals[p]) }))], onPick: v => { F.donor = v; saveF(); draw(); } }));
+  const types = [...CENTRE_TYPES, ...new Set(DATA.months.map(typeOf).filter(t => !CENTRE_TYPES.includes(t) && t !== NOT_SET))];
+  const count = t => DATA.months.filter(m => typeOf(m) === t).length;
+  box.append(dropdown({ label: 'Centre', value: F.type, set: !!F.type, text: F.type || 'All types',
+    options: [{ value: '', label: 'All types' }, ...types.map(t => ({ value: t, label: t, sub: count(t) + (count(t) === 1 ? ' visit' : ' visits') })),
+      ...(count(NOT_SET) ? [{ value: NOT_SET, label: 'Type not recorded', sub: count(NOT_SET) + ' visits' }] : [])], onPick: v => { F.type = v; saveF(); draw(); } }));
+  if (F.period !== 'all' || F.donor || F.type) {
+    const r = el('button', { class: 'reset', type: 'button' }, 'Clear filters');
+    r.onclick = () => { F = { period: 'all', from: '', to: '', donor: '', type: '' }; saveF(); draw(); }; box.append(r);
+  }
+}
+
+/* one floating list serves every dropdown */
+let popFor = null;
+function dropdown(o) {
+  const b = el('button', { class: 'dd' + (o.set ? ' set' : ''), type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });
+  b.append(el('span', { class: 'ddl' }, o.label), el('span', { class: 'ddv' }, o.text));
+  b.onclick = () => popFor === b ? closePop() : openPop(b, o);
+  return b;
+}
+function openPop(btn, o) {
+  closePop(); popFor = btn; btn.setAttribute('aria-expanded', 'true');
+  const p = $('#pop'); p.innerHTML = ''; p.hidden = false;
+  let q = null;
+  if (o.search) { const s = el('div', { class: 'srch' }); q = el('input', { type: 'search', placeholder: 'Search names', 'aria-label': 'Search names', autocomplete: 'off' }); s.append(q); p.append(s); }
+  const list = el('div', { class: 'opts', role: 'listbox', 'aria-label': o.label }); p.append(list);
+  const fill = () => {
+    list.innerHTML = ''; let g = null, n = 0; const f = q ? q.value.trim().toLowerCase() : '';
+    o.options.forEach(op => {
+      if (f && !op.label.toLowerCase().includes(f)) return;
+      if (op.group && op.group !== g) { g = op.group; list.append(el('div', { class: 'grp' }, g)); }
+      const it = el('button', { class: 'opt', type: 'button', role: 'option', 'aria-selected': String(op.value === o.value) });
+      it.append(el('span', {}, op.label)); if (op.sub) it.append(el('span', { class: 'os num' }, op.sub));
+      it.onclick = () => { closePop(); btn.focus(); if (op.value !== o.value) o.onPick(op.value); };
+      list.append(it); n++;
+    });
+    if (!n) list.append(el('div', { class: 'none' }, 'No matches'));
+  };
+  fill(); if (q) q.oninput = fill;
+  const r = btn.getBoundingClientRect(), w = Math.min(320, innerWidth - 20);
+  p.style.left = Math.max(10, Math.min(r.left, innerWidth - w - 10)) + 'px'; p.style.top = (r.bottom + 6) + 'px';
+  p.style.maxHeight = Math.min(440, innerHeight - r.bottom - 20) + 'px';
+  (q || list.querySelector('[aria-selected=true]') || list.querySelector('.opt'))?.focus({ preventScroll: true });
+  list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
+}
+function closePop() { if (!popFor) return; popFor.setAttribute('aria-expanded', 'false'); popFor = null; $('#pop').hidden = true; }
+document.addEventListener('pointerdown', e => { if (popFor && !e.target.closest('#pop') && e.target.closest('.dd') !== popFor) closePop(); });
+$('#pop').addEventListener('keydown', e => {
+  const os = [...$('#pop').querySelectorAll('.opt')], i = os.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = os[Math.max(0, Math.min(os.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; n && n.focus(); }
+  else if (e.key === 'Escape') { const b = popFor; closePop(); b && b.focus(); }
+  else if (e.key === 'Tab') closePop();
+});
+addEventListener('scroll', e => { if (popFor && !(e.target && e.target.closest && e.target.closest('#pop'))) closePop(); }, true);
+
+/* ---------------- tooltip ---------------- */
+function tip(x, y, head, rows, foot) {
+  const t = $('#tip'); t.innerHTML = '';
+  t.append(el('div', { class: 'th' }, head));
+  rows.forEach(r => { const d = el('div', { class: 'tr' }); if (r.c) { const i = el('i'); i.style.setProperty('--c', r.c); d.append(i); } d.append(el('span', {}, r.k), el('b', {}, r.v)); t.append(d); });
+  if (foot) t.append(el('div', { class: 'tf' }, foot));
+  t.classList.add('on');
+  const w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  t.style.top = Math.max(8, y - h - 12 < 8 ? y + 18 : y - h - 12) + 'px';
+}
+const untip = () => $('#tip').classList.remove('on');
+
+/* ---------------- chart helpers ---------------- */
+function nice(max, n = 4) {
+  if (max <= 0) return { top: 1, step: 1 };
+  const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  return { top: Math.ceil(max / step) * step, step };
+}
+const tickTxt = v => Math.abs(v) >= 10000 ? (v / 1000).toLocaleString('en') + 'K' : v.toLocaleString('en');
+function table(host, head, rows, right = []) {
+  host.innerHTML = ''; const t = el('table', { class: 't' }), th = el('thead'), tr = el('tr');
+  head.forEach((h, i) => tr.append(el('th', right.includes(i) ? { class: 'r' } : {}, h))); th.append(tr); t.append(th);
+  const tb = el('tbody'); rows.forEach(r => { const x = el('tr'); r.forEach((c, i) => x.append(el('td', right.includes(i) ? { class: 'r' } : {}, c))); tb.append(x); }); t.append(tb); host.append(t);
+}
+function xLabels(g, ms, X, y, every) {
+  ms.forEach((m, i) => {
+    if (i % every) return;
+    g.append(sv('text', { x: X(i), y, 'text-anchor': 'middle', class: 'ax' }, mshort(m)));
+    if (i === 0 || m.endsWith('-01') || (every > 1 && ms.slice(i - every + 1, i + 1).some(k => k.endsWith('-01'))))
+      g.append(sv('text', { x: X(i), y: y + 14, 'text-anchor': 'middle', class: 'ax' }, m.slice(0, 4)));
+  });
+}
+function yGrid(g, s, Y, L, R, fmtT = tickTxt) {
+  for (let v = 0; v <= s.top + 1e-9; v += s.step) {
+    g.append(sv('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), class: v === 0 ? 'base' : 'gl' }));
+    g.append(sv('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'ax' }, fmtT(v)));
+  }
+}
+
+/* line chart with a crosshair; one y axis */
+function lineChart(host, ms, series, o = {}) {
+  host.innerHTML = '';
+  const W = Math.max(300, host.clientWidth), H = o.h || (W < 600 ? 230 : 280), L = 52, R = W - 14, T = 12, B = H - 40;
+  const n = ms.length, max = Math.max(1, ...series.flatMap(s => s.values.filter(v => v != null))), s = nice(max);
+  const X = i => n === 1 ? (L + R) / 2 : L + (R - L) * i / (n - 1), Y = v => B - (B - T) * v / s.top;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.label || '', tabindex: '0' });
+  const g = sv('g'); svg.append(g); yGrid(g, s, Y, L, R, o.tick);
+  xLabels(g, ms, X, B + 18, Math.max(1, Math.ceil(n / Math.floor((R - L) / 46))));
+  series.forEach(se => {
+    let d = '', pen = false;
+    se.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; });
+    g.append(sv('path', { d, fill: 'none', stroke: se.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    se.values.forEach((v, i) => { if (v != null && (n <= 18 || i === n - 1)) g.append(sv('circle', { cx: X(i), cy: Y(v), r: n <= 18 ? 3.5 : 4, fill: se.color, stroke: '#fff', 'stroke-width': 2 })); });
+  });
+  const xh = sv('line', { y1: T, y2: B, class: 'xh', visibility: 'hidden' }), dots = series.map(se => sv('circle', { r: 5, fill: se.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }));
+  g.append(xh, ...dots);
+  let cur = -1;
+  const show = (i, cx, cy) => {
+    cur = i; xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+    series.forEach((se, k) => { const v = se.values[i]; dots[k].setAttribute('visibility', v == null ? 'hidden' : 'visible'); if (v != null) { dots[k].setAttribute('cx', X(i)); dots[k].setAttribute('cy', Y(v)); } });
+    const rows = series.filter(se => se.values[i] != null).map(se => ({ c: se.color, k: se.name, v: (o.val || rm)(se.values[i]) })).concat(o.extra ? o.extra(i) : []);
+    const box = svg.getBoundingClientRect(), sc = box.width / W;
+    tip(cx ?? box.left + X(i) * sc, cy ?? box.top + T * sc + 20, mlong(ms[i]), rows, o.pick ? 'Tap to look at this month' : '');
+  };
+  const hide = () => { cur = -1; xh.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); untip(); };
+  const idx = e => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width; return Math.max(0, Math.min(n - 1, n === 1 ? 0 : Math.round((x - L) / (R - L) * (n - 1)))); };
+  svg.addEventListener('pointermove', e => show(idx(e), e.clientX, e.clientY));
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(Math.max(0, Math.min(n - 1, (cur < 0 ? (e.key === 'ArrowRight' ? -1 : n) : cur) + (e.key === 'ArrowRight' ? 1 : -1)))); }
+    else if (e.key === 'Enter' && cur >= 0 && o.pick) o.pick(ms[cur]);
+    else if (e.key === 'Escape') hide();
+  });
+  if (o.pick) svg.addEventListener('click', e => { o.pick(ms[idx(e)]); untip(); });
+  svg.style.cursor = o.pick ? 'pointer' : 'crosshair';
+  host.append(svg);
+}
+
+/* columns from one baseline; a value below zero hangs under it */
+const colPath = (x, w, y0, y1, r = 4) => {   // rounded at the data end, square at the baseline
+  const up = y1 < y0, h = Math.abs(y1 - y0); r = Math.min(r, h, w / 2);
+  if (h < 0.5) return '';
+  return up ? `M${x} ${y0}V${y1 + r}Q${x} ${y1} ${x + r} ${y1}H${x + w - r}Q${x + w} ${y1} ${x + w} ${y1 + r}V${y0}Z`
+            : `M${x} ${y0}V${y1 - r}Q${x} ${y1} ${x + r} ${y1}H${x + w - r}Q${x + w} ${y1} ${x + w} ${y1 - r}V${y0}Z`;
+};
+function balanceChart(host, ms, vals, pick) {
+  host.innerHTML = '';
+  const W = Math.max(300, host.clientWidth), H = W < 600 ? 200 : 230, L = 52, R = W - 14, T = 12, B = H - 40;
+  const hiV = Math.max(0, ...vals), loV = Math.min(0, ...vals), s = nice(Math.max(hiV, -loV, 1), 2);
+  const top = hiV > 0 ? Math.ceil(hiV / s.step) * s.step : 0, bot = loV < 0 ? Math.ceil(-loV / s.step) * s.step : 0, span = (top + bot) || 1;
+  const Y = v => T + (B - T) * (top - v) / span, n = ms.length, slot = (R - L) / n, bw = Math.min(24, slot * 0.62), X = i => L + slot * i + slot / 2;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Balance per month' }), g = sv('g'); svg.append(g);
+  for (let v = -bot; v <= top + 1e-9; v += s.step) {
+    g.append(sv('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), class: v === 0 ? 'base' : 'gl' }));
+    g.append(sv('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'ax' }, (v < 0 ? '-' : '') + tickTxt(Math.abs(v))));
+  }
+  xLabels(g, ms, X, B + 18, Math.max(1, Math.ceil(n / Math.floor((R - L) / 46))));
+  vals.forEach((v, i) => {
+    const hit = sv('rect', { x: X(i) - slot / 2, y: T, width: slot, height: B - T, fill: 'transparent', tabindex: '0', 'aria-label': `${mlong(ms[i])}: ${rm(v)}` });
+    const bar = sv('path', { d: colPath(X(i) - bw / 2, bw, Y(0), Y(v)), fill: v < 0 ? 'var(--neg)' : 'var(--pos)' });
+    const on = e => { bar.setAttribute('opacity', '.8'); const b = svg.getBoundingClientRect(), sc = b.width / W;
+      tip(e && e.clientX != null ? e.clientX : b.left + X(i) * sc, e && e.clientY != null ? e.clientY : b.top + Y(Math.max(v, 0)) * sc, mlong(ms[i]),
+        [{ c: v < 0 ? 'var(--neg)' : 'var(--pos)', k: v < 0 ? 'Covered by organisers' : 'Left over', v: rm(Math.abs(v)) }], 'Tap to look at this month'); };
+    const off = () => { bar.removeAttribute('opacity'); untip(); };
+    hit.addEventListener('pointermove', on); hit.addEventListener('pointerleave', off); hit.addEventListener('focus', () => on()); hit.addEventListener('blur', off);
+    hit.addEventListener('click', () => { untip(); pick(ms[i]); }); hit.addEventListener('keydown', e => { if (e.key === 'Enter') pick(ms[i]); });
+    g.append(bar, hit);
+  });
+  svg.style.cursor = 'pointer'; host.append(svg);
+}
+function colChart(host, ms, vals, color, name, pick) {   // one series of columns
+  host.innerHTML = '';
+  const W = Math.max(300, host.clientWidth), H = W < 600 ? 190 : 210, L = 52, R = W - 14, T = 12, B = H - 40;
+  const s = nice(Math.max(1, ...vals), 3), n = ms.length, slot = (R - L) / n, bw = Math.min(24, slot * 0.62);
+  const Y = v => B - (B - T) * v / s.top, X = i => L + slot * i + slot / 2;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': name }), g = sv('g'); svg.append(g);
+  yGrid(g, s, Y, L, R);
+  xLabels(g, ms, X, B + 18, Math.max(1, Math.ceil(n / Math.floor((R - L) / 46))));
+  vals.forEach((v, i) => {
+    const bar = sv('path', { d: colPath(X(i) - bw / 2, bw, Y(0), Y(v)), fill: color });
+    const hit = sv('rect', { x: X(i) - slot / 2, y: T, width: slot, height: B - T, fill: 'transparent', tabindex: '0', 'aria-label': `${mlong(ms[i])}: ${v ? rm(v) : 'nothing'}` });
+    const on = e => { bar.setAttribute('opacity', '.8'); const b = svg.getBoundingClientRect(), sc = b.width / W;
+      tip(e && e.clientX != null ? e.clientX : b.left + X(i) * sc, e && e.clientY != null ? e.clientY : b.top + Y(v) * sc, mlong(ms[i]), [{ c: color, k: name, v: v ? rm(v) : 'Nothing' }], pick ? 'Tap to look at this month' : ''); };
+    const off = () => { bar.removeAttribute('opacity'); untip(); };
+    hit.addEventListener('pointermove', on); hit.addEventListener('pointerleave', off); hit.addEventListener('focus', () => on()); hit.addEventListener('blur', off);
+    if (pick) { hit.addEventListener('click', () => { untip(); pick(ms[i]); }); hit.addEventListener('keydown', e => { if (e.key === 'Enter') pick(ms[i]); }); }
+    g.append(bar, hit);
+  });
+  if (pick) svg.style.cursor = 'pointer';
+  host.append(svg);
+}
+function stackChart(host, ms, a, b) {   // a: returning (bottom), b: first time (top), 2px gap between
+  host.innerHTML = '';
+  const W = Math.max(300, host.clientWidth), H = W < 600 ? 200 : 230, L = 40, R = W - 10, T = 12, B = H - 40;
+  const tot = ms.map((_, i) => a[i] + b[i]), s = nice(Math.max(1, ...tot), 4), n = ms.length, slot = (R - L) / n, bw = Math.min(24, slot * 0.62);
+  const Y = v => B - (B - T) * v / s.top, X = i => L + slot * i + slot / 2;
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Donors per month' }), g = sv('g'); svg.append(g);
+  yGrid(g, s, Y, L, R);
+  xLabels(g, ms, X, B + 18, Math.max(1, Math.ceil(n / Math.floor((R - L) / 46))));
+  ms.forEach((m, i) => {
+    const x = X(i) - bw / 2, ya = Y(a[i]), yb = Y(tot[i]);
+    const p1 = sv('path', { d: b[i] ? `M${x} ${Y(0)}V${ya}H${x + bw}V${Y(0)}Z` : colPath(x, bw, Y(0), ya), fill: 'var(--s1)' });
+    const p2 = b[i] ? sv('path', { d: colPath(x, bw, ya - 2, yb), fill: 'var(--s3)' }) : null;
+    const hit = sv('rect', { x: X(i) - slot / 2, y: T, width: slot, height: B - T, fill: 'transparent', tabindex: '0', 'aria-label': `${mlong(m)}: ${a[i]} returning, ${b[i]} first time` });
+    const on = e => { const bx = svg.getBoundingClientRect(), sc = bx.width / W;
+      tip(e && e.clientX != null ? e.clientX : bx.left + X(i) * sc, e && e.clientY != null ? e.clientY : bx.top + yb * sc, mlong(m),
+        [{ c: 'var(--s1)', k: 'Returning', v: String(a[i]) }, { c: 'var(--s3)', k: 'First time', v: String(b[i]) }, { k: 'Total', v: String(tot[i]) }]); [p1, p2].forEach(p => p && p.setAttribute('opacity', '.8')); };
+    const off = () => { [p1, p2].forEach(p => p && p.removeAttribute('opacity')); untip(); };
+    hit.addEventListener('pointermove', on); hit.addEventListener('pointerleave', off); hit.addEventListener('focus', () => on()); hit.addEventListener('blur', off);
+    g.append(p1); if (p2) g.append(p2); g.append(hit);
+  });
+  host.append(svg);
+}
+function hbars(host, rows, o = {}) {   // rows: {label, value, tip:[...], hl, dim}
+  host.innerHTML = '';
+  const max = Math.max(1, ...rows.map(r => r.value)), lim = o.limit || rows.length;
+  rows.filter((r, i) => i < lim || r.hl).forEach(r => {
+    const row = el('div', { class: 'hbr' + (r.hl ? ' hl' : '') + (r.dim ? ' dim' : ''), tabindex: '0' });
+    const tr = el('div', { class: 'tr' }), bar = el('div', { class: 'bar' });
+    bar.style.width = `calc((100% - 92px) * ${r.value / max})`; if (o.color) bar.style.setProperty('--c', o.color);
+    tr.append(bar, el('span', { class: 'v' }, (o.val || rm)(r.value)));
+    row.append(el('span', { class: 'nm', title: r.label }, r.label), tr);
+    const on = e => { const b = row.getBoundingClientRect(); tip(e && e.clientX != null ? e.clientX : b.left + b.width / 2, e && e.clientY != null ? e.clientY : b.top, r.label, r.tip || []); };
+    row.addEventListener('pointermove', on); row.addEventListener('pointerleave', untip); row.addEventListener('focus', () => on()); row.addEventListener('blur', untip);
+    host.append(row);
+  });
+  if (rows.filter((r, i) => i < lim || r.hl).length < rows.length && o.more) { const m = el('button', { class: 'more', type: 'button' }, `Show all ${rows.length}`); m.onclick = o.more; host.append(m); }
+  if (!rows.length) host.append(el('div', { class: 'note' }, o.empty || 'Nothing to show for these filters.'));
+}
+
+/* ---------------- the page ---------------- */
+const RAMP = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];   // blue, light to dark
+let showAllDonors = false, showAllRows = false, showAllHeat = false, pwItem = '';
+function draw() {
+  if (!DATA) return;
+  closePop(); untip(); drawFilters();
+  const ms = scope(), inMs = new Set(ms), who = F.donor;
+  const don = DATA.don.filter(x => inMs.has(x.month)), pur = DATA.pur.filter(x => inMs.has(x.month));
+  const per = ms.map(m => {
+    const d = don.filter(x => x.month === m), p = pur.filter(x => x.month === m), col = r2(d.reduce((s, x) => s + x.amount, 0)), sp = r2(p.reduce((s, x) => s + x.amt, 0));
+    const people = [...new Set(d.map(x => x.donor))];
+    return { m, col, sp, bal: r2(col - sp), people, fresh: people.filter(p => DATA.firstGift[p] === m).length, mine: r2(d.filter(x => x.donor === who).reduce((s, x) => s + x.amount, 0)) };
+  });
+  const sum = (f) => r2(per.reduce((s, x) => s + f(x), 0));
+  const col = sum(x => x.col), sp = sum(x => x.sp), bal = r2(col - sp), covered = r2(per.filter(x => x.bal < 0).reduce((s, x) => s - x.bal, 0));
+  const people = new Set(don.map(x => x.donor));
+
+  /* stats */
+  const st = $('#stats'); st.innerHTML = '';
+  const stat = (k, v, e, neg) => { const d = el('div', { class: 'stat' }); d.append(el('small', {}, k)); const b = el('b', neg ? { class: 'neg' } : {}, v); d.append(b); if (e) d.append(el('em', {}, e)); st.append(d); };
+  if (!ms.length) { stat('Period', periodLabel()); stat('Visits', '0'); stat('Collected', rm(0)); }
+  else if (who) {
+    const mine = sum(x => x.mine), gave = per.filter(x => x.mine > 0).length;
+    stat('Given by ' + who, rm(mine)); stat('Months given', `${gave} of ${ms.length}`); stat('Average gift', gave ? rm(mine / gave) : '–', 'in months they gave');
+    stat('Share of collected', col ? (mine / col * 100).toFixed(1) + '%' : '–'); stat('Collected (everyone)', rm(col)); stat('First gave', DATA.firstGift[who] ? mmy(DATA.firstGift[who]) : '–');
+  } else {
+    stat('Collected', rm(col), periodLabel()); stat('Spent', rm(sp)); stat('Balance', rm(bal), covered ? `Organisers covered ${rm(covered)}` : '', bal < 0);
+    stat('Visits', String(ms.length), ms.length ? `${mmy(ms[0])} – ${mmy(ms[ms.length - 1])}` : ''); stat('Donors', String(people.size), `${per.reduce((s, x) => s + x.fresh, 0)} gave for the first time`);
+    stat('Average per visit', rm(col / ms.length), 'collected');
+  }
+
+  /* money per month (continuous months, gaps where nothing was recorded) */
+  const cont = []; if (ms.length) for (let k = ms[0]; k <= ms[ms.length - 1]; k = addM(k, 1)) if (!F.type || inMs.has(k)) cont.push(k);
+  const byM = Object.fromEntries(per.map(x => [x.m, x]));
+  const series = [{ name: 'Collected', color: 'var(--s1)', values: cont.map(m => byM[m] ? byM[m].col : null) }, { name: 'Spent', color: 'var(--s2)', values: cont.map(m => byM[m] ? byM[m].sp : null) }];
+  $('#money-legend').innerHTML = ''; series.forEach(se => { const s = el('span'), i = el('i'); i.style.setProperty('--c', se.color); s.append(i, document.createTextNode(se.name)); $('#money-legend').append(s); });
+  if (cont.length >= 2) {
+    $('#money-sub').textContent = 'Tap a month to look at it on its own.';
+    lineChart($('#money'), cont, series, { label: 'Collected and spent per month', pick: setMonth, extra: i => byM[cont[i]] ? [{ k: 'Balance', v: rm(byM[cont[i]].bal) }].concat(isOpen(cont[i]) ? [{ k: 'Still open', v: 'figures may change' }] : []) : [] });
+  } else { $('#money').innerHTML = ''; $('#money').append(el('div', { class: 'note' }, ms.length ? 'One month selected. Pick a longer period to see the trend.' : 'No months match these filters.')); $('#money-sub').textContent = ''; }
+  table($('#money-t'), ['Month', 'Collected', 'Spent', 'Balance'], per.map(x => [mlong(x.m), rm(x.col), rm(x.sp), rm(x.bal)]), [1, 2, 3]);
+
+  /* one person's giving, on its own scale */
+  $('#c-mine').hidden = !who;
+  if (who) {
+    $('#mine-h').textContent = 'Given by ' + who + ' per month';
+    $('#mine-sub').textContent = `${per.filter(x => x.mine > 0).length} of ${ms.length} months in ${periodLabel().toLowerCase() === 'all time' ? 'all time' : periodLabel()}`;
+    if (ms.length) colChart($('#mine'), ms, per.map(x => x.mine), 'var(--s3)', 'Given by ' + who, setMonth);
+    else { $('#mine').innerHTML = ''; $('#mine').append(el('div', { class: 'note' }, 'No months match these filters.')); }
+    table($('#mine-t'), ['Month', 'Given'], per.map(x => [mlong(x.m), x.mine ? rm(x.mine) : '–']), [1]);
+  }
+
+  /* balance */
+  if (ms.length >= 2) balanceChart($('#bal'), ms, per.map(x => x.bal), setMonth);
+  else { $('#bal').innerHTML = ''; $('#bal').append(el('div', { class: 'note' }, ms.length ? `${mlong(ms[0])}: ${per[0].bal < 0 ? 'organisers covered ' + rm(-per[0].bal) : rm(per[0].bal) + ' left over'}.` : 'No months match these filters.')); }
+  table($('#bal-t'), ['Month', 'Left over', 'Covered by organisers'], per.map(x => [mlong(x.m), x.bal > 0 ? rm(x.bal) : '–', x.bal < 0 ? rm(-x.bal) : '–']), [1, 2]);
+
+  /* donations by person */
+  const tot = {}, cnt = {}; don.forEach(x => { tot[x.donor] = (tot[x.donor] || 0) + x.amount; (cnt[x.donor] = cnt[x.donor] || new Set()).add(x.month); });
+  const drows = Object.keys(tot).sort((x, y) => tot[y] - tot[x] || x.localeCompare(y))
+    .map(p => ({ label: p, value: r2(tot[p]), hl: p === who, dim: who && p !== who, tip: [{ k: 'Given', v: rm(tot[p]) }, { k: 'Months', v: `${cnt[p].size} of ${ms.length}` }, { k: 'First gave', v: mmy(DATA.firstGift[p]) }] }));
+  $('#donors-h').textContent = ms.length === 1 ? `Who gave in ${mlong(ms[0])}` : 'Donations by person';
+  $('#donors-sub').textContent = ms.length === 1 ? `${drows.length} people · ${rm(col)}` : `${periodLabel()} · ${drows.length} people · pick one month in Period to see a single month`;
+  hbars($('#donors'), drows, { limit: showAllDonors ? 0 : 15, more: () => { showAllDonors = true; draw(); }, empty: 'No donations in this period.' });
+  table($('#donors-t'), ['Name', 'Given', 'Months'], drows.map(r => [r.label, rm(r.value), String(cnt[r.label].size)]), [1, 2]);
+
+  /* donors per month */
+  if (ms.length) stackChart($('#dpm'), ms, per.map(x => x.people.length - x.fresh), per.map(x => x.fresh));
+  else { $('#dpm').innerHTML = ''; $('#dpm').append(el('div', { class: 'note' }, 'No months match these filters.')); }
+  table($('#dpm-t'), ['Month', 'Returning', 'First time', 'Total'], per.map(x => [mlong(x.m), String(x.people.length - x.fresh), String(x.fresh), String(x.people.length)]), [1, 2, 3]);
+
+  /* who gives when */
+  drawHeat(ms, don, drows);
+
+  /* items */
+  const it = {}; pur.forEach(x => { if (/^unitemised/i.test(x.name) || x.amt <= 0) return; const o = it[x.key] || (it[x.key] = { names: {}, amt: 0, qty: 0, months: new Set() }); o.names[x.name] = (o.names[x.name] || 0) + 1; o.amt += x.amt; o.qty += x.qty; o.months.add(x.month); });
+  const label = o => Object.entries(o.names).sort((a, b) => b[1] - a[1])[0][0];
+  const irows = Object.values(it).sort((a, b) => b.amt - a.amt).map(o => ({ label: label(o), value: r2(o.amt), tip: [{ k: 'Spent', v: rm(o.amt) }, { k: 'Quantity', v: (+o.qty.toFixed(2)).toLocaleString('en') }, { k: 'Bought in', v: `${o.months.size} ${o.months.size === 1 ? 'month' : 'months'}` }] }));
+  hbars($('#items'), irows, { limit: 12, color: 'var(--s2)', empty: 'Nothing bought in this period.' });
+  table($('#items-t'), ['Item', 'Spent', 'Quantity', 'Months'], Object.values(it).sort((a, b) => b.amt - a.amt).map(o => [label(o), rm(o.amt), (+o.qty.toFixed(2)).toLocaleString('en'), String(o.months.size)]), [1, 2, 3]);
+
+  /* price watch */
+  const cands = Object.entries(it).filter(([, o]) => o.months.size >= 3).sort((a, b) => b[1].months.size - a[1].months.size || b[1].amt - a[1].amt);
+  const pick = $('#pw-pick'); pick.innerHTML = '';
+  if (!cands.length) { $('#pw').innerHTML = ''; $('#pw').append(el('div', { class: 'note' }, 'No item was bought in three or more months in this period.')); $('#pw-t').innerHTML = ''; }
+  else {
+    if (!cands.some(([k]) => k === pwItem)) pwItem = cands[0][0];
+    const o = it[pwItem];
+    pick.append(dropdown({ label: 'Item', value: pwItem, text: label(o), set: true, search: cands.length > 8, options: cands.map(([k, v]) => ({ value: k, label: label(v), sub: v.months.size + ' months' })), onPick: v => { pwItem = v; draw(); } }));
+    const pm = ms.filter(m => o.months.has(m)), unit = pm.map(m => { const r = pur.filter(x => x.key === pwItem && x.month === m && x.amt > 0); const q = r.reduce((s, x) => s + x.qty, 0); return q ? r2(r.reduce((s, x) => s + x.amt, 0) / q) : null; });
+    lineChart($('#pw'), pm, [{ name: 'Unit price', color: 'var(--s1)', values: unit }], { h: 220, label: 'Unit price of ' + label(o), tick: v => v.toLocaleString('en') });
+    table($('#pw-t'), ['Month', 'Unit price'], pm.map((m, i) => [mlong(m), rm(unit[i])]), [1]);
+  }
+
+  /* visits */
+  const vrows = [...per].reverse();
+  const vt = el('table', { class: 't' }), th = el('thead'), hr = el('tr');
+  [['Month'], ['Centre'], ['Type'], ['Donors', 1], ['Collected', 1], ['Spent', 1], ['Balance', 1]].forEach(([h, r]) => hr.append(el('th', r ? { class: 'r' } : {}, h))); th.append(hr); vt.append(th);
+  const tb = el('tbody');
+  vrows.slice(0, showAllRows ? vrows.length : 12).forEach(x => {
+    const e = DATA.ev[x.m] || {}, tr = el('tr', { class: 'go', tabindex: '0' });
+    const mc = el('td', { style: 'white-space:nowrap' }, mmy(x.m)); if (isOpen(x.m)) mc.append(el('span', { class: 'open' }, 'Open'));
+    tr.append(mc, el('td', { class: 'cn' }, e.centre || '–'), el('td', { class: 'mu' }, e.centre_type || '–'),
+      el('td', { class: 'r' }, String(x.people.length)), el('td', { class: 'r' }, rm(x.col)), el('td', { class: 'r' }, rm(x.sp)), el('td', { class: 'r' + (x.bal < 0 ? ' neg' : '') }, rm(x.bal)));
+    tr.onclick = () => setMonth(x.m); tr.onkeydown = ev => { if (ev.key === 'Enter') setMonth(x.m); };
+    tb.append(tr);
+  });
+  vt.append(tb); $('#visits').innerHTML = ''; $('#visits').append(vt);
+  if (vrows.length > 12 && !showAllRows) { const m = el('button', { class: 'more', type: 'button' }, `Show all ${vrows.length} visits`); m.onclick = () => { showAllRows = true; draw(); }; $('#visits').append(m); }
+  if (!vrows.length) $('#visits').append(el('div', { class: 'note' }, 'No months match these filters.'));
+  stamp();
+}
+function drawHeat(ms, don, drows) {
+  const host = $('#hm'); host.innerHTML = '';
+  const ramp = $('#ramp'); ramp.innerHTML = '';
+  if (!ms.length || !drows.length) { host.append(el('div', { class: 'note' }, 'No donations in this period.')); return; }
+  const cell = {}; don.forEach(x => { const k = x.donor + '|' + x.month; cell[k] = (cell[k] || 0) + x.amount; });
+  const vals = Object.values(cell).sort((a, b) => a - b), q = p => vals[Math.min(vals.length - 1, Math.floor(p * vals.length))];
+  const cuts = [1, 2, 3, 4, 5, 6].map(i => q(i / 7));   // even shares of all gifts per shade
+  const shade = v => RAMP[cuts.filter(c => v > c).length];
+  ramp.append(document.createTextNode('Less')); RAMP.forEach(c => { const i = el('i'); i.style.background = c; ramp.append(i); }); ramp.append(document.createTextNode('More'));
+  const t = el('table'), hr = el('tr'); hr.append(el('th', { class: 'n' }, ''));
+  ms.forEach((m, i) => hr.append(el('th', {}, i === 0 || m.endsWith('-01') ? mshort(m) + ' ' + m.slice(2, 4) : mshort(m)))); t.append(hr);
+  const shown = showAllHeat ? drows : drows.filter((r, i) => i < 25 || r.hl);
+  shown.forEach(r => {
+    const tr = el('tr', r.hl ? { class: 'hl' } : {}); tr.append(el('td', { class: 'n', title: r.label }, r.label));
+    ms.forEach(m => {
+      const v = cell[r.label + '|' + m], td = el('td', { class: 'c' });
+      if (v) { td.style.background = shade(v); td.dataset.v = v; td.tabIndex = 0; td.setAttribute('aria-label', `${r.label}, ${mlong(m)}: ${rm(v)}`);
+        const on = e => { const b = td.getBoundingClientRect(); tip(e && e.clientX != null ? e.clientX : b.left, e && e.clientY != null ? e.clientY : b.top, mlong(m), [{ k: r.label, v: rm(v) }]); };
+        td.addEventListener('pointermove', on); td.addEventListener('pointerleave', untip); td.addEventListener('focus', () => on()); td.addEventListener('blur', untip); }
+      else td.setAttribute('aria-label', `${r.label}, ${mlong(m)}: nothing`);
+      tr.append(td);
+    });
+    t.append(tr);
+  });
+  host.append(t);
+  if (shown.length < drows.length) { const m = el('button', { class: 'more', type: 'button' }, `Show all ${drows.length} people`); m.onclick = () => { showAllHeat = true; draw(); }; host.append(m); }
+}
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (DATA && !$('#dash').hidden) draw(); }, 150); });
+
+/* ---------------- start ---------------- */
+if (url && pin) { $('#dash').hidden = false; loadData(); } else showLogin();
+</script>
+</body>
+</html>
