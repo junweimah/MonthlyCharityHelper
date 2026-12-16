@@ -16,9 +16,12 @@
  --i-cart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/svg%3E");
  --i-receipt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M16 8h-6M16 12H8M13 16H8'/%3E%3C/svg%3E");
  --i-unlink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9 12h6'/%3E%3C/svg%3E");
+ --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+ --i-dot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23000'/%3E%3C/svg%3E");
  --i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+@supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}   /* the page no longer jumps sideways when a tab is short enough to lose the scrollbar */
 body{margin:0;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 body:has(dialog[open]){overflow:hidden}
 ::selection{background:var(--ac-soft);color:var(--tx)}
@@ -69,7 +72,6 @@ dialog h3:focus{outline:none}
 .x{--ic:var(--i-trash);width:34px;height:34px;flex:none}.x::before{width:17px;height:17px}
 .x[data-act=ung]{--ic:var(--i-unlink);vertical-align:middle;width:28px;height:28px}
 .ph .x{--ic:var(--i-x);position:absolute;top:5px;right:5px;width:26px;height:26px}.ph .x::before{width:14px;height:14px}
-#ms{appearance:none;-webkit-appearance:none;field-sizing:content;min-width:0}
 .tabs button[data-v=event]{--ic:var(--i-cal)}.tabs button[data-v=donors]{--ic:var(--i-heart)}.tabs button[data-v=shop]{--ic:var(--i-cart)}.tabs button[data-v=sum]{--ic:var(--i-receipt)}
 
 /* wider screens: entry form beside the list instead of one long column */
@@ -78,7 +80,7 @@ dialog h3:focus{outline:none}
  main{padding:24px 24px 40px}
  #app:has(#fi),#app:has(#fd){display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:20px;align-items:start}
  #app:has(#fi)>#fi,#app:has(#fd)>#fd{position:sticky;top:calc(var(--head-h,200px) + 16px);grid-row:span 3}
- #app>.card{margin-bottom:0}
+ #app:has(#fi)>.card,#app:has(#fd)>.card{margin-bottom:0}
  #app:has(#fi)>.card:not(#fi),#app:has(#fd)>.card:not(#fd){grid-column:2}
  #app:has(#fi),#app:has(#fd){row-gap:20px}
  #evf{grid-template-columns:1fr 1fr;column-gap:20px}
@@ -93,10 +95,6 @@ dialog h3:focus{outline:none}
 :root{--bg:#f5f5f2;--sf:#fff;--tx:#141614;--mu:#696d69;--ln:#e8e8e3;--field:#f3f3f0;--ac:#0d6b4f;--ac-ink:#fff;--ac-soft:#dcefe6;--bad:#c0352a;--ok:#16794f}
 body{font:15.5px/1.45 Geist,system-ui,sans-serif;letter-spacing:-.005em}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln);padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
-#ms{flex:0 1 auto;border:0;background:transparent;font-size:22px;font-weight:650;letter-spacing:-.02em;padding:4px 28px 4px 0;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696d69' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 4px center/18px no-repeat;width:auto;max-width:max-content;border-radius:8px}
-.row:has(#ms){gap:4px}
-.row:has(#ms)>#ms{margin-right:auto}
 .mlabel{flex:1;font-weight:650;font-size:22px;letter-spacing:-.02em;padding:4px 0}
 #nm,#rl,#cg{width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--tx)}
 #nm:active,#rl:active,#cg:active{background:var(--field)}
@@ -163,10 +161,53 @@ a{color:var(--ac);font-weight:550;text-underline-offset:3px}
  body,body:not(:has(.tabs button)){padding-bottom:40px}.fab,body:not(:has(.tabs button)) .fab{bottom:24px}
 }
 
+
+/* month title and its menu */
+.row:has(.mhead){gap:4px}
+.mhead{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+#mbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:4px 8px 4px 0;border-radius:10px;font-size:22px;font-weight:650;letter-spacing:-.02em;color:var(--tx);max-width:100%;white-space:nowrap}
+#mbtn::after{content:"";flex:none;width:18px;height:18px;background:var(--mu);-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#mbtn[aria-expanded=true]::after{transform:rotate(180deg)}
+#mbtn:hover{background:var(--field)}
+#mtitle{overflow:hidden;text-overflow:ellipsis}
+#mpop{position:absolute;top:calc(100% + 6px);left:-6px;z-index:20;width:min(360px,calc(100vw - 20px));max-height:min(60vh,460px);overflow-y:auto;overscroll-behavior:contain;background:var(--sf);border-radius:16px;padding:6px;
+ box-shadow:0 0 0 1px rgba(20,22,20,.06),0 18px 48px -8px rgba(20,22,20,.25);transform-origin:top left;animation:mpop .18s cubic-bezier(.2,.8,.2,1)}
+#mpop[hidden]{display:none}
+@keyframes mpop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.mgrp{position:sticky;top:-6px;background:var(--sf);font-size:12px;font-weight:600;color:var(--mu);padding:10px 12px 6px;font-variant-numeric:tabular-nums}
+.mopt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:10px;padding:11px 12px;text-align:left;font-size:15.5px;font-weight:550;color:var(--tx)}
+.mopt:hover,.mopt:focus-visible{background:var(--field);outline:none}
+.mopt.on{background:var(--ac-soft)}
+.mopt .mc{font-size:13px;font-weight:400;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mst{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px 3px 7px}
+.mst::before{content:"";width:12px;height:12px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.mst.o{--ic:var(--i-dot);color:var(--ok);background:#e3f1ea}
+.mst.c{--ic:var(--i-lock);color:#4a4d4a;background:#ececE7}
+/* closed month: view only */
+.cbar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px 12px;border-radius:10px;background:#1e211e;color:#fff;font-size:13.5px;font-weight:600}
+.cbar::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:var(--i-lock) center/contain no-repeat;mask:var(--i-lock) center/contain no-repeat}
+.cbar[hidden]{display:none}
+.item.ro{cursor:default}
+.kv{margin:0;display:grid;gap:12px}
+.kv>div{display:grid;gap:2px}
+.kv dt{font-size:13px;font-weight:500;color:var(--mu)}
+.kv dd{margin:0;white-space:pre-line}
+.mstate{gap:8px}
+.mstate button{justify-self:start;margin-top:4px}
+button.dk{background:var(--tx);color:#fff;border-color:var(--tx);font-weight:600;padding:12px 18px}
+button.dk:hover{background:#000}
+#ccd .ccb{display:grid;gap:10px;font-size:15px;line-height:1.5}
+#ccd .ccb p{margin:0}
+.ccs{display:grid;border:1px solid var(--ln);border-radius:12px;padding:2px 12px}
+.ccs>div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--ln)}.ccs>div:first-child{border-top:0}
+.ccs small{font-size:14px;color:var(--mu)}.ccs b{font-size:15px;font-variant-numeric:tabular-nums}
+#ccd .row button{flex:1}
+@media (min-width:960px){#evv{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr;column-gap:20px}}
 </style></head><body>
 <header><div class="wrap">
- <div class="row"><select id="ms" aria-label="Month"></select><span id="mlabel" class="mlabel"></span><button id="nm" title="New month" aria-label="New month">+</button><button id="rl" title="Refresh everything" aria-label="Refresh everything">⟳</button><button id="cg" title="Settings" aria-label="Settings">⚙</button></div>
+ <div class="row"><div class="mhead"><button id="mbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="mpop"><span id="mtitle"></span></button><div id="mpop" role="listbox" aria-label="Choose a month" tabindex="-1" hidden></div><span id="mlabel" class="mlabel"></span></div><button id="nm" title="New month" aria-label="New month">+</button><button id="rl" title="Refresh everything" aria-label="Refresh everything">⟳</button><button id="cg" title="Settings" aria-label="Settings">⚙</button></div>
  <div class="bar" id="bar"></div>
+ <div id="cbar" class="cbar" hidden>Closed month · view only</div>
  <div id="bn"></div>
  <div class="stats" id="stats"></div>
  <div class="tabs" id="tabs"></div>
@@ -193,6 +234,12 @@ a{color:var(--ac);font-weight:550;text-underline-offset:3px}
  <label>Month<input id="nmm" type="month" required></label>
  <span class="mu">Creates the month's tab in the Sheet and its Receipts and Visits folders.</span>
  <div class="row"><button type="button" id="nmx">Cancel</button><button class="p">Create</button></div>
+</form></dialog>
+
+<dialog id="ccd"><form method="dialog" class="card" id="ccf">
+ <h3 tabindex="-1" autofocus id="cct"></h3>
+ <div id="ccb" class="ccb"></div>
+ <div class="row"><button type="button" id="ccx">Cancel</button><button class="p" id="ccy"></button></div>
 </form></dialog>
 
 <input type="file" id="pick" accept="image/*" hidden>
@@ -258,6 +305,7 @@ function months() {
   return [...s].sort().reverse();
 }
 const openMonth = () => months().find(m => !ev(m).closed) || '';
+const isClosed = () => !!(cur && ev(cur).closed);   // a closed month is view only
 function totals(m) {
   const col = isOwner() ? sum(live('donations', m), d => d.amount) : r2(collected[m] || 0);
   const sp = sum(live('purchases', m), i => i.price * i.qty);
@@ -405,7 +453,7 @@ function photoGrid(kind) {
     const img = src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.closest('.ph').classList.add('noimg');this.remove()">` : '';
     const body = p.queued ? `${img}<span class="tag">Waiting to upload</span>`
       : `<a href="${esc(p.link)}" target="_blank" rel="noopener">${img}<span class="fb">Open in Drive</span></a><span class="done" title="Uploaded">✓</span>`;
-    return `<div class="ph ${src ? '' : 'noimg'}">${body}<button class="x" data-act="delphoto" data-id="${esc(p.id)}" aria-label="Remove photo">×</button></div>`;
+    return `<div class="ph ${src ? '' : 'noimg'}">${body}${isClosed() ? '' : `<button class="x" data-act="delphoto" data-id="${esc(p.id)}" aria-label="Remove photo">×</button>`}</div>`;
   }).join('') + '</div>';
 }
 
@@ -500,7 +548,6 @@ function saveEvent(quiet) {   // reads the Event form (it carries its own month)
   const f = $('#evf'); if (!f) return false;
   const m = f.dataset.m, old = ev(m), r = Object.assign({}, old);
   EV_FIELDS.forEach(k => { const el = $('#e_' + k); if (el) r[k] = (el.value || '').trim(); });
-  r.closed = $('#e_closed').checked;
   if (EV_FIELDS.every(k => (r[k] || '') === (old[k] || '')) && !!r.closed === !!old.closed && db.events[m]) return false;
   put('events', r, quiet); return true;
 }
@@ -514,8 +561,13 @@ function render(keep) {
   if (!isOwner()) cur = openMonth();
   else if (!cur || (!ms.includes(cur) && !db.events[cur])) cur = openMonth() || ms[0] || mk(new Date());
   const list = [...new Set([...ms, cur].filter(Boolean))].sort().reverse();
-  $('#ms').innerHTML = list.map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${mname(k)}${ev(k).closed ? ' · closed' : ''}</option>`).join('');
-  $('#ms').style.display = isOwner() ? '' : 'none';
+  monthList = list;
+  $('#mtitle').textContent = cur ? mname(cur) : 'Charity Tracker';
+  $('#mbtn').classList.toggle('locked', isClosed());
+  $('#mbtn').style.display = isOwner() ? '' : 'none';
+  if (!$('#mpop').hidden) drawMenu();
+  $('#cbar').hidden = !(isOwner() && isClosed());
+  document.body.classList.toggle('is-closed', isOwner() && isClosed());
   $('#mlabel').style.display = isOwner() ? 'none' : '';
   $('#mlabel').textContent = cur ? mname(cur) : 'Charity Tracker';
   $('#nm').style.display = isOwner() ? '' : 'none';
@@ -546,6 +598,15 @@ function render(keep) {
 
 function viewEvent() {
   const e = ev(cur);
+  const folder = e.folder_url ? `<a href="${esc(e.folder_url)}" target="_blank" rel="noopener">Open this month's Drive folder</a>` : '<span class="mu">The Drive folder appears here after the first sync.</span>';
+  if (isClosed()) {
+    const f = (l, v) => v ? `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>` : '';   // only what was recorded
+    const date = e.donation_date ? new Date(e.donation_date + 'T00:00').toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    return `<div class="card" id="evv"><h3>${esc(mname(cur))} event</h3>
+     ${[e.centre, e.centre_type, e.address, e.contact_person, e.contact_number, date, e.notes].some(Boolean) ? `<dl class="kv">${f('Centre name', e.centre)}${f('Centre type', e.centre_type)}${f('Address', e.address)}${f('Contact person', e.contact_person)}${f('Contact number', e.contact_number)}${f('Donation date', date)}${f('Notes', e.notes)}</dl>` : '<span class="mu">No event details were recorded.</span>'}
+     ${folder}</div>
+     <div class="card mstate"><h3>This month is closed</h3><span class="mu">Its details, donors, shopping and photos are view only. Reopen it to make changes.</span><button type="button" data-act="reopen">Reopen month</button></div>`;
+  }
   return `<div class="card" id="evf" data-m="${esc(cur)}"><h3>${esc(mname(cur))} event</h3>
    <label>Centre name<input id="e_centre" value="${esc(e.centre)}" placeholder="e.g. Sunshine Welfare Home" autocapitalize="words"></label>
    <label>Centre type<select id="e_centre_type">${e.centre_type ? '' : '<option value="" disabled hidden selected>Choose…</option>'}${CENTRE_TYPES.map(c => `<option ${e.centre_type === c ? 'selected' : ''}>${c}</option>`).join('')}${e.centre_type && !CENTRE_TYPES.includes(e.centre_type) ? `<option selected>${esc(e.centre_type)}</option>` : ''}</select></label>
@@ -554,48 +615,73 @@ function viewEvent() {
    <label style="flex:1">Contact number<input id="e_contact_number" type="tel" value="${esc(e.contact_number)}"></label></div>
    <label>Donation date<input id="e_donation_date" type="date" value="${esc(e.donation_date)}"></label>
    <label>Notes<textarea id="e_notes">${esc(e.notes)}</textarea></label>
-   <label class="chk"><input type="checkbox" id="e_closed" ${e.closed ? 'checked' : ''}> Month closed (donation done)</label>
-   ${e.folder_url ? `<a href="${esc(e.folder_url)}" target="_blank" rel="noopener">Open this month's Drive folder</a>` : '<span class="mu">The Drive folder appears here after the first sync.</span>'}
-   <span class="mu">Changes save as you leave each field.</span></div>`;
+   ${folder}
+   <span class="mu">Changes save as you leave each field.</span></div>
+   <div class="card mstate"><h3>Finish this month</h3><span class="mu">Once the donation is done, close the month. Its details, donors, shopping and photos become view only, and friends no longer see it.</span><button type="button" class="dk" data-act="close">Close month</button></div>`;
 }
 function viewDonors() {
-  const D = live('donations', cur), t = totals(cur);
-  return `<form id="fd" class="card"><input id="n" list="dn" placeholder="Donor name" required autocomplete="off" autocapitalize="words">
+  const D = live('donations', cur), t = totals(cur), ro = isClosed();
+  return `${ro ? '' : `<form id="fd" class="card"><input id="n" list="dn" placeholder="Donor name" required autocomplete="off" autocapitalize="words">
    <input id="a" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Amount (RM)" required><button class="p">Add donation</button></form>
-   <datalist id="dn">${opts(names('donations', 'donor'))}</datalist>
-   <div class="card">${D.map(d => `<div class="item" data-act="edd" data-id="${esc(d.id)}"><span>${esc(d.donor)}${unsynced('donations', d.id)}</span><span class="amt">${rm(d.amount)} <button class="x" data-act="del" data-t="donations" data-id="${esc(d.id)}" aria-label="Delete">×</button></span></div>`).join('') || '<span class="mu">No donations yet.</span>'}
+   <datalist id="dn">${opts(names('donations', 'donor'))}</datalist>`}
+   <div class="card">${D.map(d => `<div class="item${ro ? ' ro' : ''}" ${ro ? '' : `data-act="edd" data-id="${esc(d.id)}"`}><span>${esc(d.donor)}${unsynced('donations', d.id)}</span><span class="amt">${rm(d.amount)}${ro ? '' : ` <button class="x" data-act="del" data-t="donations" data-id="${esc(d.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">No donations recorded.</span>'}
    <div class="tot"><span>${D.length} donors</span><span>${rm(t.col)}</span></div></div>`;
 }
 function viewShop() {
-  const I = live('purchases', cur), t = totals(cur), e = (editId && db.purchases[editId]) || { item: '', price: '', qty: '' };
-  return `<form id="fi" class="card"><input id="n" value="${esc(e.item)}" placeholder="Item" required autocomplete="off" autocapitalize="sentences" spellcheck="false">
+  const I = live('purchases', cur), t = totals(cur), ro = isClosed(), e = (!ro && editId && db.purchases[editId]) || { item: '', price: '', qty: '' };
+  return `${ro ? '' : `<form id="fi" class="card"><input id="n" value="${esc(e.item)}" placeholder="Item" required autocomplete="off" autocapitalize="sentences" spellcheck="false">
    <div class="row"><input id="p" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.price)}" placeholder="Unit price (RM)" required>
    <div class="qty"><button type="button" data-act="qm" aria-label="Less">−</button><input id="q" type="number" inputmode="decimal" step="any" min="0" value="${esc(e.qty)}" placeholder="Qty" required><button type="button" data-act="qp" aria-label="More">+</button></div></div>
    <div class="tot"><span>Amount</span><b id="amt">${rm((+e.price || 0) * (+e.qty || 0))}</b></div>
-   <button class="p">${editId ? 'Save changes' : 'Add item'}</button>${editId ? '<button type="button" data-act="cancel">Cancel</button>' : ''}</form>
-   <div class="card">${I.map(i => `<div class="item" data-act="edi" data-id="${esc(i.id)}"><span>${esc(i.item)}${unsynced('purchases', i.id)}<br><span class="mu">${+i.qty} × ${rm(i.price)}${who(i)}${i.summary ? ' · in "' + esc(i.summary) + '"' : ''}</span></span><span class="amt">${rm(i.price * i.qty)} <button class="x" data-act="del" data-t="purchases" data-id="${esc(i.id)}" aria-label="Delete">×</button></span></div>`).join('') || '<span class="mu">Nothing bought yet.</span>'}
+   <button class="p">${editId ? 'Save changes' : 'Add item'}</button>${editId ? '<button type="button" data-act="cancel">Cancel</button>' : ''}</form>`}
+   <div class="card">${I.map(i => `<div class="item${ro ? ' ro' : ''}" ${ro ? '' : `data-act="edi" data-id="${esc(i.id)}"`}><span>${esc(i.item)}${unsynced('purchases', i.id)}<br><span class="mu">${+i.qty} × ${rm(i.price)}${who(i)}${i.summary ? ' · in "' + esc(i.summary) + '"' : ''}</span></span><span class="amt">${rm(i.price * i.qty)}${ro ? '' : ` <button class="x" data-act="del" data-t="purchases" data-id="${esc(i.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">Nothing bought.</span>'}
    <div class="tot"><span>Total spent</span><span>${rm(t.sp)}</span></div></div>
-   ${isOwner() ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Receipts</h3><button data-act="photo" data-k="receipt">📷 Add receipt</button></div>${photoGrid('receipt')}</div>` : ''}`;
+   ${isOwner() ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Receipts</h3>${ro ? '' : '<button data-act="photo" data-k="receipt">📷 Add receipt</button>'}</div>${photoGrid('receipt')}</div>` : ''}`;
 }
 function viewSum() {
-  const E = entries(cur), t = totals(cur), e = ev(cur);
-  [...sel].forEach(k => { if (!E.some(x => x.key === k)) sel.delete(k); });
+  const E = entries(cur), t = totals(cur), e = ev(cur), ro = isClosed();
+  [...sel].forEach(k => { if (ro || !E.some(x => x.key === k)) sel.delete(k); });
   return `<div class="card"><h3>${esc(mname(cur))}'s Charity Donation</h3>${e.centre ? `<span>${esc(e.centre)}</span>` : '<span class="mu">Centre not set yet (Event tab)</span>'}
-   <span class="mu">Tick items bought in different brands or sizes, then group them into one line.</span>
-   <table><tr><th></th><th>Item</th><th>Quantity</th></tr>${E.map(x => `<tr><td><input type="checkbox" data-k="${esc(x.key)}" ${sel.has(x.key) ? 'checked' : ''} aria-label="Select ${esc(x.key)}"></td>
-   <td ${x.named ? `data-act="ren" data-k="${esc(x.key)}"` : ''}>${esc(x.key)}${x.rows.length > 1 ? ` <span class="mu">(${x.rows.length} lines)</span>` : ''}${x.named ? ` <button class="x" data-act="ung" data-k="${esc(x.key)}" title="Ungroup" aria-label="Ungroup">⊘</button>` : ''}</td><td>${x.qty}</td></tr>`).join('')}</table>
+   ${ro ? '' : '<span class="mu">Tick items bought in different brands or sizes, then group them into one line.</span>'}
+   <table><tr>${ro ? '' : '<th></th>'}<th>Item</th><th>Quantity</th></tr>${E.map(x => `<tr>${ro ? '' : `<td><input type="checkbox" data-k="${esc(x.key)}" ${sel.has(x.key) ? 'checked' : ''} aria-label="Select ${esc(x.key)}"></td>`}
+   <td ${x.named && !ro ? `data-act="ren" data-k="${esc(x.key)}"` : ''}>${esc(x.key)}${x.rows.length > 1 ? ` <span class="mu">(${x.rows.length} lines)</span>` : ''}${x.named && !ro ? ` <button class="x" data-act="ung" data-k="${esc(x.key)}" title="Ungroup" aria-label="Ungroup">⊘</button>` : ''}</td><td>${x.qty}</td></tr>`).join('')}</table>
    <div class="tot"><span>Total spent</span><span>${rm(t.sp)}</span></div><div class="tot"><span>Collected funds</span><span>${rm(t.col)}</span></div>
    <div class="tot"><span>Balance</span><span class="${t.bal < 0 ? 'neg' : ''}">${rm(t.bal)}</span></div></div>
-   <button data-act="grp" ${sel.size < 2 ? 'disabled' : ''} style="width:100%;margin-bottom:8px">Group selected (${sel.size})</button>
+   ${ro ? '' : `<button data-act="grp" ${sel.size < 2 ? 'disabled' : ''} style="width:100%;margin-bottom:8px">Group selected (${sel.size})</button>`}
    <button class="p" data-act="share" style="margin-bottom:12px">Share as image</button>
-   <div class="card"><div class="row" style="justify-content:space-between"><h3>Donation and visit photos</h3><button data-act="photo" data-k="visit">📷 Add photo</button></div>${photoGrid('visit')}</div>`;
+   <div class="card"><div class="row" style="justify-content:space-between"><h3>Donation and visit photos</h3>${ro ? '' : '<button data-act="photo" data-k="visit">📷 Add photo</button>'}</div>${photoGrid('visit')}</div>`;
 }
 function updAmt() { const p = $('#p'), q = $('#q'); if (p && q) $('#amt').textContent = rm((+p.value || 0) * (+q.value || 0)); }
 
 /* ---------------- events ---------------- */
+const EDIT_ACTS = new Set(['del', 'edi', 'edd', 'photo', 'delphoto', 'grp', 'ung', 'ren', 'qp', 'qm', 'cancel']);
+let closeTo = null;
+function askMonthState(close) {   // closing or reopening a month is confirmed in a pop-up
+  saveEvent(true);
+  const t = totals(cur), m = mname(cur);
+  closeTo = { month: cur, closed: close };
+  $('#cct').textContent = (close ? 'Close ' : 'Reopen ') + m + '?';
+  $('#ccb').innerHTML = close
+    ? `<div class="ccs"><div><small>Collected</small><b>${rm(t.col)}</b></div><div><small>Spent</small><b>${rm(t.sp)}</b></div><div><small>Balance</small><b class="${t.bal < 0 ? 'neg' : ''}">${rm(t.bal)}</b></div></div>
+       <p>Everything in ${esc(m)} becomes view only: event details, donors, shopping, receipts and photos. Friends will no longer see it.</p><p class="mu">You can reopen it later from the Event tab.</p>`
+    : `<p>${esc(m)} becomes editable again. If it is the latest open month, friends will see it again.</p>`;
+  $('#ccy').textContent = close ? 'Close month' : 'Reopen month';
+  $('#ccy').classList.toggle('dk', close);
+  $('#ccd').showModal();
+}
+$('#ccx').onclick = () => $('#ccd').close();
+$('#ccf').onsubmit = () => {
+  if (!closeTo) return;
+  const r = Object.assign({}, ev(closeTo.month), { month: closeTo.month, closed: closeTo.closed });
+  closeTo = null; editId = null; sel.clear();
+  put('events', r);
+};
+
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
+  if (isClosed() && EDIT_ACTS.has(a)) return;   // closed months are view only
+  if (a === 'close' || a === 'reopen') { askMonthState(a === 'close'); return; }
   if (a === 'del') {
     e.stopPropagation();
     if (confirm('Delete this entry?')) { const r = Object.assign({}, db[b.dataset.t][id], { deleted: true }); if (editId === id) editId = null; put(b.dataset.t, r); }
@@ -640,6 +726,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('submit', e => {
   const f = e.target; if (f.id !== 'fd' && f.id !== 'fi') return;
   e.preventDefault();
+  if (isClosed()) return;
   if (f.id === 'fd') {
     put('donations', { id: uid(), month: cur, donor: $('#n').value.trim(), amount: +$('#a').value });
     $('#n').focus();
@@ -657,11 +744,42 @@ document.addEventListener('change', e => {
   if (rendering) return;
   if (t.dataset && t.dataset.k !== undefined && t.type === 'checkbox') { t.checked ? sel.add(t.dataset.k) : sel.delete(t.dataset.k); render(); return; }
   if (t.id && t.id.startsWith('e_')) {
-    if (!saveEvent(true)) return;
-    if (t.id === 'e_closed') changed(); else saveLater();   // no redraw while typing, so the next tap lands
+    if (!isClosed() && saveEvent(true)) saveLater();   // no redraw while typing, so the next tap lands
   }
 });
-$('#ms').onchange = e => { cur = e.target.value; editId = null; sel.clear(); render(); };
+/* ---------------- month menu ---------------- */
+let monthList = [];
+const MONTH_ONLY = k => new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleString('en', { month: 'long' });
+function drawMenu() {
+  let h = '', yr = '';
+  monthList.forEach(k => {
+    const e = ev(k);
+    if (k.slice(0, 4) !== yr) { yr = k.slice(0, 4); h += `<div class="mgrp" role="presentation">${yr}</div>`; }
+    h += `<button type="button" role="option" class="mopt${k === cur ? ' on' : ''}" data-mo="${k}" aria-selected="${k === cur}" tabindex="-1">`
+      + `<span class="mn">${MONTH_ONLY(k)}</span><span class="mc">${e.centre ? esc(e.centre) : ''}</span>`
+      + `<span class="mst ${e.closed ? 'c' : 'o'}">${e.closed ? 'Closed' : 'Open'}</span></button>`;
+  });
+  $('#mpop').innerHTML = h;
+}
+function openMenu() {
+  drawMenu(); $('#mpop').hidden = false; $('#mbtn').setAttribute('aria-expanded', 'true');
+  const on = $('#mpop .mopt.on') || $('#mpop .mopt'); if (on) { on.focus({ preventScroll: true }); on.scrollIntoView({ block: 'nearest' }); }
+}
+function closeMenu(refocus) { if ($('#mpop').hidden) return; $('#mpop').hidden = true; $('#mbtn').setAttribute('aria-expanded', 'false'); if (refocus) $('#mbtn').focus(); }
+$('#mbtn').onclick = () => $('#mpop').hidden ? openMenu() : closeMenu();
+$('#mpop').addEventListener('click', e => {
+  const o = e.target.closest('[data-mo]'); if (!o) return;
+  closeMenu(true);
+  if (o.dataset.mo !== cur) { saveEvent(true); cur = o.dataset.mo; editId = null; sel.clear(); render(); scrollTo({ top: 0 }); }
+});
+$('#mpop').addEventListener('keydown', e => {
+  const os = [...$('#mpop').querySelectorAll('.mopt')], i = os.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = os[Math.max(0, Math.min(os.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; n && n.focus(); }
+  else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); (e.key === 'Home' ? os[0] : os[os.length - 1]).focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+  else if (e.key === 'Tab') closeMenu();
+});
+document.addEventListener('pointerdown', e => { if (!$('#mpop').hidden && !e.target.closest('#mpop,#mbtn')) closeMenu(); });
 $('#rl').onclick = () => { held = false; store('held', held); sync(true); };
 $('#nm').onclick = () => {
   const last = months()[0], d = last ? new Date(+last.slice(0, 4), +last.slice(5), 1) : new Date();
@@ -702,7 +820,7 @@ $('#inv').onclick = async () => {
 $('#cg').onclick = openSettings;
 $('#cx').onclick = () => $('#dlg').close();
 // Tapping the dimmed area outside a pop-up closes it (Settings only once this phone is set up).
-['#dlg', '#nmd'].forEach(id => $(id).addEventListener('click', e => {
+['#dlg', '#nmd', '#ccd'].forEach(id => $(id).addEventListener('click', e => {
   if (e.target !== e.currentTarget) return;
   const r = e.currentTarget.getBoundingClientRect();
   const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
