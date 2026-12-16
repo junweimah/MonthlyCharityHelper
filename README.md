@@ -2,7 +2,7 @@
 
 A mobile-friendly web app for our monthly charity donations to old folks homes, orphanages and other centres. Organisers record the event, donors and shopping. Friends who help on shopping day record what they buy. Everything is saved to a Google Sheet, and receipt and visit photos go to Google Drive.
 
-App: `https://<username>.github.io/<this-repo>/`
+App: https://junweimah.github.io/MonthlyCharityHelper/
 
 ## How it works
 
