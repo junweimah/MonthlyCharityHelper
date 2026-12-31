@@ -53,7 +53,7 @@ A contributor's phone never receives donor names, past months or photos.
 1. **New month:** tap **+**, pick the month and fill in the **Event** tab: centre name, type, address, contact, donation date and notes. The month's Sheet tab and Drive folders are created on the next sync.
 2. **Donors:** add each donor and amount. Tap an entry to change the amount, and × to delete it.
 3. **Shopping day:** enter the item, unit price and quantity (− and + adjust it). The amount calculates as you type. Each entry shows who recorded it. Add receipt photos at the bottom of the Shopping tab.
-4. **Summary:** tick lines that are the same item in different brands or sizes and tap **Group selected** to combine them; ⊘ ungroups. **Share as image** makes a picture of the item and quantity list with total spent and collected funds. On a phone it opens the share sheet for WhatsApp; on a computer it copies the image.
+4. **Summary:** tick lines that are the same item in different brands or sizes and tap **Group into one line** in the bar that appears to combine them; ⊘ ungroups. **Share as image** makes a picture of the item and quantity list with total spent and collected funds. On a phone it opens the share sheet for WhatsApp; on a computer it copies the image.
 5. **Visit photos:** add donation and visit photos on the Summary tab.
 6. **Close the month:** tap **Close month** at the bottom of the Event tab and confirm. The month becomes view only (no entries, edits or photo changes) and shows a "Closed month · view only" strip. Contributors then see the next open month. **Reopen month** on the Event tab undoes it.
 
@@ -112,6 +112,7 @@ Paste the new code, save, then go to **Deploy → Manage deployments → pencil 
 
 `dashboard.html` (open `…/MonthlyCharityHelper/dashboard.html`) shows every month in charts, for organisers only. Sign in with the **organiser PIN**; the friends' PIN is refused. On a browser where the app is already set up, the web app link is reused, so only the PIN is asked. The PIN is kept until the tab is closed.
 
+- **Four tabs:** Money, Donors, Shopping and Visits (a bottom bar on phones). A month on its own opens with its centre, totals, who gave and what was bought.
 - **Filters** at the top scope everything: period (all time, last 12 months, a year, or a custom range of months), one donor, and centre type. Tap a month on a chart or a row in Visits to look at that month on its own.
 - **Charts:** collected and spent per month; balance per month (left over vs covered by organisers); donations by person; donors per month (returning vs first time); who gives when (person × month); what we buy most; price watch for items bought in three or more months; and the list of visits.
 - Every chart has **Show as table** under it.

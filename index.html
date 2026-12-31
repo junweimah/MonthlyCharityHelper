@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#ffffff">
 <title>Charity Tracker</title>
 <style>
 /* ---- shared structure for every direction: same markup, same behaviour ---- */
@@ -203,10 +203,101 @@ button.dk:hover{background:#000}
 .ccs small{font-size:14px;color:var(--mu)}.ccs b{font-size:15px;font-variant-numeric:tabular-nums}
 #ccd .row button{flex:1}
 @media (min-width:960px){#evv{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr;column-gap:20px}}
+
+/* ===== v2 ===== */
+:root{--mu:#5f635f;--ic-mu:#767a75;
+ --i-cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+ --i-shr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E")}
+.cam,.shr{display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.cam{--ic:var(--i-cam)}.shr{--ic:var(--i-shr)}
+/* header: status sits under the month, so the whole block is two lines shorter */
+header{padding:calc(8px + env(safe-area-inset-top)) 14px 10px}
+.mhead{flex-direction:column;align-items:flex-start}
+#mbtn{padding:2px 8px 0 0;line-height:1.25}.mlabel{padding:2px 0 0;line-height:1.25;flex:none}
+.bar{margin:0;font-size:12.5px;line-height:1.4}
+.bar .me{display:none}
+.stats{border:0;margin-top:8px;padding:0;grid-template-columns:auto auto auto;justify-content:space-between}
+.stat{border-left:0;padding:0}
+.stat small{font-size:12px;margin:0;line-height:1.3}.stat b{line-height:1.3}
+/* one field everywhere: its name stays inside, above what you typed */
+label:has(>input:not([type=checkbox]),>select,>textarea){gap:0;background:var(--field);border-radius:12px;padding:7px 14px 8px;border:1px solid transparent;font-size:12px;line-height:1.35;color:var(--mu);cursor:text;transition:border-color .15s,background .15s,box-shadow .15s}
+label>input:not([type=checkbox]),label>select,label>textarea{background-color:transparent!important;border:0!important;border-radius:0;padding:0;box-shadow:none!important;color:var(--tx);font-weight:500;line-height:1.4;min-height:23px}
+label>select{background-position:right 0 center;padding-right:24px}
+#e_notes{min-height:46px!important}
+label>textarea{resize:none;field-sizing:content}
+label:has(>:focus){background:var(--sf);border-color:var(--ac);box-shadow:0 0 0 4px var(--ac-soft)}
+input::placeholder,textarea::placeholder{color:#6d716c;font-weight:400}
+label.g{flex:1}label.s{flex:0 0 38%}
+#evf>label{align-content:start}
+#n::-webkit-calendar-picker-indicator{opacity:.45}
+.card{padding:14px;gap:8px;margin-bottom:12px}
+main{padding-top:12px}
+/* quantity: two real buttons round the number */
+.qty{flex:0 0 50%;padding:0 5px;align-items:center;border:1px solid transparent;overflow:visible}
+.qty label{flex:1;padding:7px 2px 8px!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center;justify-items:center}
+.qty label>input{text-align:center;font-weight:600}
+.qty button{flex:none;width:40px;height:40px;padding:0;border-radius:10px;background:var(--sf);box-shadow:0 0 0 1px var(--ln),0 1px 2px rgba(20,22,20,.06);display:grid;place-items:center;font-size:20px;color:var(--tx)}
+.qty button:active{background:var(--ac-soft)}
+.qty:focus-within{background:var(--sf);border-color:var(--ac)}
+/* the running amount lives on the button it belongs to */
+button.p{padding:13px 16px;border-radius:12px;box-shadow:none;transition:background .15s}
+button.p:hover{background:#0a5a42}
+button.wa{display:flex;justify-content:space-between;align-items:center}
+button.wa b{font-weight:650;font-variant-numeric:tabular-nums}
+#fi.editing{box-shadow:0 0 0 2px var(--ac)}
+/* lists: a heading that says what a tap does, and even rows */
+.list{gap:0;padding:12px 14px 14px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:6px}
+.lh .mu{font-size:13px}
+.item{padding:6px 0;min-height:50px;line-height:1.35}
+#nm,#rl,#cg,.x,.fab{align-content:center}   /* the hidden glyph was taking half the button, pushing every icon up */
+.item.sel{background:var(--ac-soft);margin:0 -14px;padding-left:14px;padding-right:14px}
+.item .mu{font-size:13px}
+.amt{gap:2px;margin-right:-10px}.item.ro .amt{margin-right:0}
+.x{width:40px;height:40px;color:var(--ic-mu)}
+.tag-g{display:inline-block;font-size:12px;font-weight:500;color:#4a4d4a;background:#ececE7;border-radius:999px;padding:0 8px;margin-left:6px}
+.tot{border-top:1px solid #c9cbc6;padding-top:10px;margin:0}
+.list .tot{margin-top:2px}
+.sec{justify-content:space-between}.sec h3{flex:1}.sec button{flex:none;padding:9px 13px;font-size:15px}
+/* summary */
+.sum button.p{margin:4px 0 2px}
+.sum td,.sum th{padding:0 4px;height:44px}.sum th{height:32px}
+.sum td:first-child:has(input),.sum th:empty{width:34px;padding-left:0}
+.sum tr:has(input:checked) td{background:var(--ac-soft)}
+.sum tr:last-child td{border-bottom:0}
+.tots{display:grid;gap:4px;border-top:1px solid #c9cbc6;padding-top:10px}
+.tots .tot{border:0;padding:0;font-weight:500}.tots .tot:last-child{font-weight:650}
+.gbar{position:fixed;z-index:8;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:616px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tx);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;font-size:14.5px;font-weight:500;box-shadow:0 12px 32px rgba(20,22,20,.28)}
+.gbar button{border:0;background:#fff;color:var(--tx);font-weight:600;font-size:15px;padding:10px 14px;border-radius:9px;flex:none}
+body:has(.gbar) .fab{display:none}
+/* pop-ups */
+dialog .card{padding:20px;gap:10px}
+dialog h3{font-size:19px!important}
+dialog .row button,#ccd .row button{width:auto;flex:1 1 auto;padding:13px 16px;white-space:nowrap}
+#linkok button{flex:none;padding:7px 12px;font-size:14px}
+#invbox{border-top:1px solid var(--ln);border-radius:0;padding:14px 0 0;margin-top:4px}
+#ask p{margin:-4px 0 0;color:var(--mu);font-size:15px;line-height:1.45}
+#ask label[hidden]{display:none}
+#aski{font-size:20px;font-weight:600}
+button.p.del{background:var(--bad);border-color:var(--bad)}button.p.del:hover{background:#a52c23}
+@media (max-width:599px){dialog{width:calc(100vw - 20px);margin-bottom:calc(10px + env(safe-area-inset-bottom))}dialog[open]{animation:sheet .22s cubic-bezier(.2,.8,.2,1)}@keyframes sheet{from{transform:translateY(24px)}}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:960px){
+ header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:center}
+ header .wrap>.row,#cbar,#bn{grid-column:1/-1}
+ .bar{gap:0}.bar .me{display:inline}.bar .me:not(:empty)::before{content:"\00a0· "}
+ .stats{grid-column:2;grid-row:9;margin:8px 0 0;gap:0 32px;justify-content:end;text-align:right}
+ .tabs{grid-column:1;grid-row:9;width:520px;margin-top:8px}
+ main{padding-top:20px}
+ #app:has(#fi)>#fi,#app:has(#fd)>#fd{top:calc(var(--head-h) + 20px)}
+ .card{padding:18px}.list{padding:14px 18px}.item.sel{margin:0 -18px;padding-left:18px;padding-right:18px}
+ .item:not(.ro):hover{background:#fafaf8}
+ .gbar{bottom:24px}
+ #evf>label:has(textarea){grid-column:auto}
+}
 </style></head><body>
 <header><div class="wrap">
- <div class="row"><div class="mhead"><button id="mbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="mpop"><span id="mtitle"></span></button><div id="mpop" role="listbox" aria-label="Choose a month" tabindex="-1" hidden></div><span id="mlabel" class="mlabel"></span></div><button id="nm" title="New month" aria-label="New month">+</button><button id="rl" title="Refresh everything" aria-label="Refresh everything">⟳</button><button id="cg" title="Settings" aria-label="Settings">⚙</button></div>
- <div class="bar" id="bar"></div>
+ <div class="row"><div class="mhead"><button id="mbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="mpop"><span id="mtitle"></span></button><div id="mpop" role="listbox" aria-label="Choose a month" tabindex="-1" hidden></div><span id="mlabel" class="mlabel"></span><div class="bar" id="bar"></div></div><button id="nm" title="New month" aria-label="New month">+</button><button id="rl" title="Refresh everything" aria-label="Refresh everything">⟳</button><button id="cg" title="Settings" aria-label="Settings">⚙</button></div>
  <div id="cbar" class="cbar" hidden>Closed month · view only</div>
  <div id="bn"></div>
  <div class="stats" id="stats"></div>
@@ -217,14 +308,15 @@ button.dk:hover{background:#000}
 
 <dialog id="dlg"><form method="dialog" class="card" id="cf">
  <h3 tabindex="-1" autofocus>Settings</h3>
- <div id="linkok" class="row" style="justify-content:space-between"><span class="mu">✓ Linked to the group's sync</span><button type="button" id="chg" style="padding:4px 10px;font-size:13px">Change link</button></div>
+ <span class="mu" id="whoami" hidden></span>
+ <div id="linkok" class="row" style="justify-content:space-between"><span class="mu">✓ Linked to the group's sync</span><button type="button" id="chg">Change link</button></div>
  <div id="linkbox"><label>Web app link<input id="cu" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
  <span class="mu">Easier: open the invite link an organiser sends you, and this is filled in for you.</span></div>
  <label>PIN<input id="cp" type="password" inputmode="numeric" autocomplete="off"></label>
  <label>Your name<input id="cn" placeholder="Shown next to each entry you make" autocomplete="name" autocapitalize="words"></label>
  <span class="mu" id="cmsg"></span>
  <div class="row"><button type="button" id="cx">Cancel</button><button class="p" id="cs">Save and connect</button></div>
- <div id="invbox" class="card" style="padding:10px 0 0;border-top:1px solid var(--bd);border-radius:0">
+ <div id="invbox" class="card">
   <button type="button" id="inv">Share invite link with friends</button>
   <span class="mu">Friends tap the link, then type the PIN you give them and their name. Send the PIN separately.</span></div>
 </form></dialog>
@@ -240,6 +332,13 @@ button.dk:hover{background:#000}
  <h3 tabindex="-1" autofocus id="cct"></h3>
  <div id="ccb" class="ccb"></div>
  <div class="row"><button type="button" id="ccx">Cancel</button><button class="p" id="ccy"></button></div>
+</form></dialog>
+
+<dialog id="ask"><form method="dialog" class="card" id="askf">
+ <h3 tabindex="-1" id="askt"></h3>
+ <p id="askb"></p>
+ <label id="askl"><span id="askn"></span><input id="aski" autocomplete="off"></label>
+ <div class="row"><button type="button" id="askx">Cancel</button><button class="p" id="asky"></button></div>
 </form></dialog>
 
 <input type="file" id="pick" accept="image/*" hidden>
@@ -526,7 +625,7 @@ function bar() {
     if (nextAt) r = `Next sync in <b>${Math.max(0, Math.ceil((nextAt - now()) / 1000))}s</b>`;
   }
   const w = cfg.name ? esc(cfg.name) + (role ? ' · ' + (isOwner() ? 'organiser' : 'contributor') : '') : '';
-  $('#bar').innerHTML = `<span>${esc(l)}${r ? ' · ' + r : ''}</span><span>${w}</span>`;
+  $('#bar').innerHTML = `<span>${esc(l)}${r ? ' · ' + r : ''}</span><span class="me">${w}</span>`;
 }
 function banner() {
   let h = '';
@@ -621,35 +720,34 @@ function viewEvent() {
 }
 function viewDonors() {
   const D = live('donations', cur), t = totals(cur), ro = isClosed();
-  return `${ro ? '' : `<form id="fd" class="card"><input id="n" list="dn" placeholder="Donor name" required autocomplete="off" autocapitalize="words">
-   <input id="a" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Amount (RM)" required><button class="p">Add donation</button></form>
+  return `${ro ? '' : `<form id="fd" class="card"><div class="row"><label class="g">Donor name<input id="n" list="dn" required autocomplete="off" autocapitalize="words"></label>
+   <label class="s">Amount (RM)<input id="a" type="number" inputmode="decimal" step="0.01" min="0" required></label></div><button class="p">Add donation</button></form>
    <datalist id="dn">${opts(names('donations', 'donor'))}</datalist>`}
-   <div class="card">${D.map(d => `<div class="item${ro ? ' ro' : ''}" ${ro ? '' : `data-act="edd" data-id="${esc(d.id)}"`}><span>${esc(d.donor)}${unsynced('donations', d.id)}</span><span class="amt">${rm(d.amount)}${ro ? '' : ` <button class="x" data-act="del" data-t="donations" data-id="${esc(d.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">No donations recorded.</span>'}
-   <div class="tot"><span>${D.length} donors</span><span>${rm(t.col)}</span></div></div>`;
+   <div class="card list">${D.length ? `<div class="lh"><h3>${D.length} ${D.length === 1 ? 'donor' : 'donors'}</h3>${ro ? '' : '<span class="mu">Tap a name to change the amount</span>'}</div>` : ''}${D.map(d => `<div class="item${ro ? ' ro' : ''}" ${ro ? '' : `data-act="edd" data-id="${esc(d.id)}"`}><span>${esc(d.donor)}${unsynced('donations', d.id)}</span><span class="amt">${rm(d.amount)}${ro ? '' : ` <button class="x" data-act="del" data-t="donations" data-id="${esc(d.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">No donations recorded.</span>'}
+   <div class="tot"><span>Total collected</span><span>${rm(t.col)}</span></div></div>`;
 }
 function viewShop() {
   const I = live('purchases', cur), t = totals(cur), ro = isClosed(), e = (!ro && editId && db.purchases[editId]) || { item: '', price: '', qty: '' };
-  return `${ro ? '' : `<form id="fi" class="card"><input id="n" value="${esc(e.item)}" placeholder="Item" required autocomplete="off" autocapitalize="sentences" spellcheck="false">
-   <div class="row"><input id="p" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.price)}" placeholder="Unit price (RM)" required>
-   <div class="qty"><button type="button" data-act="qm" aria-label="Less">−</button><input id="q" type="number" inputmode="decimal" step="any" min="0" value="${esc(e.qty)}" placeholder="Qty" required><button type="button" data-act="qp" aria-label="More">+</button></div></div>
-   <div class="tot"><span>Amount</span><b id="amt">${rm((+e.price || 0) * (+e.qty || 0))}</b></div>
-   <button class="p">${editId ? 'Save changes' : 'Add item'}</button>${editId ? '<button type="button" data-act="cancel">Cancel</button>' : ''}</form>`}
-   <div class="card">${I.map(i => `<div class="item${ro ? ' ro' : ''}" ${ro ? '' : `data-act="edi" data-id="${esc(i.id)}"`}><span>${esc(i.item)}${unsynced('purchases', i.id)}<br><span class="mu">${+i.qty} × ${rm(i.price)}${who(i)}${i.summary ? ' · in "' + esc(i.summary) + '"' : ''}</span></span><span class="amt">${rm(i.price * i.qty)}${ro ? '' : ` <button class="x" data-act="del" data-t="purchases" data-id="${esc(i.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">Nothing bought.</span>'}
+  return `${ro ? '' : `<form id="fi" class="card${editId ? ' editing' : ''}">${editId ? '<h3>Edit item</h3>' : ''}<label>Item<input id="n" value="${esc(e.item)}" required autocomplete="off" autocapitalize="sentences" spellcheck="false"></label>
+   <div class="row"><label class="g">Unit price (RM)<input id="p" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.price)}" required></label>
+   <div class="qty"><button type="button" data-act="qm" aria-label="Less">−</button><label>Quantity<input id="q" type="number" inputmode="decimal" step="any" min="0" value="${esc(e.qty)}" required></label><button type="button" data-act="qp" aria-label="More">+</button></div></div>
+   <button class="p wa"><span>${editId ? 'Save changes' : 'Add item'}</span><b id="amt">${rm((+e.price || 0) * (+e.qty || 0))}</b></button>${editId ? '<button type="button" data-act="cancel">Cancel</button>' : ''}</form>`}
+   <div class="card list">${I.length ? `<div class="lh"><h3>${I.length} ${I.length === 1 ? 'item' : 'items'}</h3>${ro ? '' : '<span class="mu">Tap an item to edit it</span>'}</div>` : ''}${I.map(i => `<div class="item${ro ? ' ro' : ''}${editId === i.id ? ' sel' : ''}" ${ro ? '' : `data-act="edi" data-id="${esc(i.id)}"`}><span>${esc(i.item)}${i.summary ? `<span class="tag-g">in ${esc(i.summary)}</span>` : ''}${unsynced('purchases', i.id)}<br><span class="mu">${+i.qty} × ${rm(i.price)}${who(i)}</span></span><span class="amt">${rm(i.price * i.qty)}${ro ? '' : ` <button class="x" data-act="del" data-t="purchases" data-id="${esc(i.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">Nothing bought.</span>'}
    <div class="tot"><span>Total spent</span><span>${rm(t.sp)}</span></div></div>
-   ${isOwner() ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Receipts</h3>${ro ? '' : '<button data-act="photo" data-k="receipt">📷 Add receipt</button>'}</div>${photoGrid('receipt')}</div>` : ''}`;
+   ${isOwner() ? `<div class="card"><div class="row sec"><h3>Receipts</h3>${ro ? '' : '<button data-act="photo" data-k="receipt"><i class="cam"></i>Add receipt</button>'}</div>${photoGrid('receipt')}</div>` : ''}`;
 }
 function viewSum() {
   const E = entries(cur), t = totals(cur), e = ev(cur), ro = isClosed();
   [...sel].forEach(k => { if (ro || !E.some(x => x.key === k)) sel.delete(k); });
-  return `<div class="card"><h3>${esc(mname(cur))}'s Charity Donation</h3>${e.centre ? `<span>${esc(e.centre)}</span>` : '<span class="mu">Centre not set yet (Event tab)</span>'}
+  return `<div class="card sum"><h3>${esc(mname(cur))}'s Charity Donation</h3>${e.centre ? `<span>${esc(e.centre)}</span>` : '<span class="mu">Centre not set yet (Event tab)</span>'}
+   <button class="p" data-act="share"><i class="shr"></i>Share as image</button>
    ${ro ? '' : '<span class="mu">Tick items bought in different brands or sizes, then group them into one line.</span>'}
    <table><tr>${ro ? '' : '<th></th>'}<th>Item</th><th>Quantity</th></tr>${E.map(x => `<tr>${ro ? '' : `<td><input type="checkbox" data-k="${esc(x.key)}" ${sel.has(x.key) ? 'checked' : ''} aria-label="Select ${esc(x.key)}"></td>`}
    <td ${x.named && !ro ? `data-act="ren" data-k="${esc(x.key)}"` : ''}>${esc(x.key)}${x.rows.length > 1 ? ` <span class="mu">(${x.rows.length} lines)</span>` : ''}${x.named && !ro ? ` <button class="x" data-act="ung" data-k="${esc(x.key)}" title="Ungroup" aria-label="Ungroup">⊘</button>` : ''}</td><td>${x.qty}</td></tr>`).join('')}</table>
-   <div class="tot"><span>Total spent</span><span>${rm(t.sp)}</span></div><div class="tot"><span>Collected funds</span><span>${rm(t.col)}</span></div>
-   <div class="tot"><span>Balance</span><span class="${t.bal < 0 ? 'neg' : ''}">${rm(t.bal)}</span></div></div>
-   ${ro ? '' : `<button data-act="grp" ${sel.size < 2 ? 'disabled' : ''} style="width:100%;margin-bottom:8px">Group selected (${sel.size})</button>`}
-   <button class="p" data-act="share" style="margin-bottom:12px">Share as image</button>
-   <div class="card"><div class="row" style="justify-content:space-between"><h3>Donation and visit photos</h3>${ro ? '' : '<button data-act="photo" data-k="visit">📷 Add photo</button>'}</div>${photoGrid('visit')}</div>`;
+   <div class="tots"><div class="tot"><span>Total spent</span><span>${rm(t.sp)}</span></div><div class="tot"><span>Collected funds</span><span>${rm(t.col)}</span></div>
+   <div class="tot"><span>Balance</span><span class="${t.bal < 0 ? 'neg' : ''}">${rm(t.bal)}</span></div></div></div>
+   ${ro || !sel.size ? '' : `<div class="gbar"><span>${sel.size < 2 ? '1 ticked. Tick one more to group.' : sel.size + ' ticked'}</span><button data-act="grp" ${sel.size < 2 ? 'disabled' : ''}>Group into one line</button></div>`}
+   <div class="card"><div class="row sec"><h3>Donation and visit photos</h3>${ro ? '' : '<button data-act="photo" data-k="visit"><i class="cam"></i>Add photo</button>'}</div>${photoGrid('visit')}</div>`;
 }
 function updAmt() { const p = $('#p'), q = $('#q'); if (p && q) $('#amt').textContent = rm((+p.value || 0) * (+q.value || 0)); }
 
@@ -684,7 +782,8 @@ document.addEventListener('click', async e => {
   if (a === 'close' || a === 'reopen') { askMonthState(a === 'close'); return; }
   if (a === 'del') {
     e.stopPropagation();
-    if (confirm('Delete this entry?')) { const r = Object.assign({}, db[b.dataset.t][id], { deleted: true }); if (editId === id) editId = null; put(b.dataset.t, r); }
+    const x = db[b.dataset.t][id], don = b.dataset.t === 'donations';
+    if (await ask({ title: `Delete ${don ? x.donor + "'s donation" : x.item}?`, body: don ? `${rm(x.amount)} comes off this month's total.` : `${+x.qty} × ${rm(x.price)} = ${rm(x.price * x.qty)} comes off this month's spending.`, yes: 'Delete', danger: true })) { const r = Object.assign({}, db[b.dataset.t][id], { deleted: true }); if (editId === id) editId = null; put(b.dataset.t, r); }
   } else if (a === 'tab') { view = b.dataset.v; editId = null; render(); scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (a === 'cancel') { editId = null; render(); }
   else if (a === 'qp' || a === 'qm') {
@@ -697,18 +796,18 @@ document.addEventListener('click', async e => {
   else if (a === 'settings') openSettings();
   else if (a === 'edi') { editId = id; render(); scrollTo({ top: 0, behavior: 'smooth' }); $('#n').focus({ preventScroll: true }); }
   else if (a === 'edd') {
-    const d = db.donations[id], v = prompt('Amount for ' + d.donor + ' (RM)', d.amount);
+    const d = db.donations[id], v = await ask({ title: d.donor, label: 'Amount (RM)', value: d.amount, number: true, yes: 'Save amount' });
     if (v !== null && v.trim() !== '' && !isNaN(v)) put('donations', Object.assign({}, d, { amount: +v }));
   } else if (a === 'photo') pickPhoto(b.dataset.k);
   else if (a === 'delphoto') {
     e.preventDefault(); e.stopPropagation();
-    const p = db.photos[id]; if (!p || !confirm('Remove this photo?')) return;
+    const p = db.photos[id]; if (!p || !await ask({ title: 'Remove this photo?', yes: 'Remove', danger: true })) return;
     delete thumbs[id]; store('thumbs', thumbs);
     if (p.queued) { delete db.photos[id]; try { await idb.del(id); } catch (x) {} persist(); render(); }
     else put('photos', Object.assign({}, p, { deleted: true }));
   } else if (a === 'grp') {
     const E = entries(cur).filter(x => sel.has(x.key)); if (E.length < 2) return;
-    const nm = prompt('Name for the combined line', E[0].key); if (!nm || !nm.trim()) return;
+    const nm = await ask({ title: `Group ${E.length} items into one line`, body: E.map(x => x.key).join(', '), label: 'Name for the combined line', value: E[0].key, yes: 'Group' }); if (!nm || !nm.trim()) return;
     E.forEach(x => x.rows.forEach(i => put('purchases', Object.assign({}, i, { summary: nm.trim() }), true)));
     sel.clear(); changed();
   } else if (a === 'ung') {
@@ -716,20 +815,37 @@ document.addEventListener('click', async e => {
     entries(cur).filter(x => x.key === b.dataset.k).forEach(x => x.rows.forEach(i => { if (i.summary) put('purchases', Object.assign({}, i, { summary: '' }), true); }));
     changed();
   } else if (a === 'ren') {
-    const v = prompt('Rename this line', b.dataset.k); if (!v || !v.trim()) return;
+    const v = await ask({ title: 'Rename this line', label: 'Name', value: b.dataset.k, yes: 'Save name' }); if (!v || !v.trim()) return;
     entries(cur).filter(x => x.key === b.dataset.k).forEach(x => x.rows.forEach(i => put('purchases', Object.assign({}, i, { summary: v.trim() }), true)));
     changed();
   } else if (a === 'share') {
     b.disabled = true; try { await shareImage(b); } catch (x) { alert('Could not make the image.'); } b.disabled = false;
   }
 });
+/* one sheet asks every question: resolves to true / the typed text, or null when cancelled */
+let askDone = null;
+function ask(o) {
+  const d = $('#ask'), i = $('#aski');
+  $('#askt').textContent = o.title; $('#askb').textContent = o.body || ''; $('#askb').hidden = !o.body;
+  $('#askl').hidden = !o.label; $('#askn').textContent = o.label || ''; i.value = o.value ?? '';
+  i.type = o.number ? 'number' : 'text'; i.inputMode = o.number ? 'decimal' : 'text'; if (o.number) i.step = '0.01';
+  $('#asky').textContent = o.yes; $('#asky').classList.toggle('del', !!o.danger);
+  d.returnValue = ''; d.showModal(); if (o.label) { i.focus(); i.select(); } else $('#askt').focus();
+  return new Promise(res => { askDone = ok => { askDone = null; res(ok ? (o.label ? i.value : true) : null); }; });
+}
+$('#askx').onclick = () => $('#ask').close();
+$('#askf').onsubmit = () => { const f = askDone; f && f(true); };
+$('#ask').addEventListener('close', () => { const f = askDone; f && f(false); });
 document.addEventListener('submit', e => {
   const f = e.target; if (f.id !== 'fd' && f.id !== 'fi') return;
   e.preventDefault();
   if (isClosed()) return;
   if (f.id === 'fd') {
-    put('donations', { id: uid(), month: cur, donor: $('#n').value.trim(), amount: +$('#a').value });
-    $('#n').focus();
+    const d = { id: uid(), month: cur, donor: $('#n').value.trim(), amount: +$('#a').value };
+    const typing = matchMedia('(hover:hover) and (pointer:fine)').matches;   // laptop: ready for the next name
+    if (!typing) document.activeElement.blur();   // phone: keyboard and name suggestions stay closed
+    put('donations', d);
+    if (typing) $('#n').focus();
   } else {
     const o = { item: cap($('#n').value.trim()), price: +$('#p').value, qty: +$('#q').value };
     const x = editId && db.purchases[editId];
@@ -792,6 +908,7 @@ $('#nmf').onsubmit = () => {
   cur = m; view = 'event'; changed();
 };
 $('#top').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+new ResizeObserver(() => document.documentElement.style.setProperty('--head-h', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
 addEventListener('scroll', () => $('#top').classList.toggle('show', scrollY > 320), { passive: true });
 
 /* Only Google Apps Script web app links are accepted, so a forwarded link cannot point the app (and your PIN) somewhere else. */
@@ -804,6 +921,7 @@ const invited = inviteLink();   // kept in the address so an iPhone Home Screen 
 function openSettings() {
   const known = cfg.url || invited;
   $('#cu').value = known || ''; $('#cp').value = cfg.pin || ''; $('#cn').value = cfg.name || ''; $('#cmsg').textContent = '';
+  $('#whoami').hidden = !(cfg.name && role); $('#whoami').textContent = `Signed in as ${cfg.name} · ${isOwner() ? 'organiser' : 'contributor'}`;
   $('#linkbox').style.display = known ? 'none' : ''; $('#linkok').style.display = known ? '' : 'none';
   $('#invbox').style.display = isOwner() && cfg.url ? '' : 'none'; $('#inv').textContent = 'Share invite link with friends';
   $('#cx').style.display = cfg.url ? '' : 'none';
@@ -820,7 +938,7 @@ $('#inv').onclick = async () => {
 $('#cg').onclick = openSettings;
 $('#cx').onclick = () => $('#dlg').close();
 // Tapping the dimmed area outside a pop-up closes it (Settings only once this phone is set up).
-['#dlg', '#nmd', '#ccd'].forEach(id => $(id).addEventListener('click', e => {
+['#dlg', '#nmd', '#ccd', '#ask'].forEach(id => $(id).addEventListener('click', e => {
   if (e.target !== e.currentTarget) return;
   const r = e.currentTarget.getBoundingClientRect();
   const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;

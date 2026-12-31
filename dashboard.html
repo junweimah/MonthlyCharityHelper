@@ -17,6 +17,10 @@
  --i-sync:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
  --i-out:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E");
  --i-app:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+ --i-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E");
+ --i-cart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/svg%3E");
+ --i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+ --i-money:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18M7 15l4-5 4 3 5-7'/%3E%3C/svg%3E");
  --i-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
@@ -170,6 +174,71 @@ details.tv .tw{margin-top:8px;max-height:340px;overflow:auto}
 #tip .tr b{font-variant-numeric:tabular-nums;font-weight:650;margin-left:auto;padding-left:10px}
 #tip .tr span{color:#d9dbd7}
 #tip .tf{margin-top:5px;font-size:12px;color:#b9bcb7}
+
+/* ===== v2 ===== */
+:root{--mu:#5f635f}
+header{background:#fff}
+.back{margin-left:-10px}
+#errbox:empty{display:none}
+.off,.trend{display:none!important}
+.htop{gap:2px}
+.secs button{border:0;background:transparent;font-weight:600;color:var(--mu)}
+.secs button::before{content:"";background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.stat.lead b{font-size:19px}
+.om h2{margin:4px 0 0;font-size:22px;font-weight:650;letter-spacing:-.02em}.om .sub{margin:2px 0 0;font-size:14px;color:var(--mu)}
+.stats .cap{grid-column:1/-1;margin:0;font-size:13px;color:var(--mu)}
+.one .cols{grid-template-columns:1fr}
+.hbr{grid-template-columns:minmax(116px,34%) 1fr}
+.hm table{min-width:100%}
+.hm td.c{height:24px;width:auto}.hm th.n,.hm td.n{width:170px}
+@media (max-width:959px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .secs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px max(10px,calc((100vw - 640px)/2)) calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ln);box-shadow:0 -6px 24px rgba(20,22,20,.05)}
+ .secs button{position:relative;isolation:isolate;border-radius:12px;padding:6px 2px 5px;font-size:11.5px;display:grid;justify-items:center;gap:3px}
+ .secs button::before{width:44px;height:28px;-webkit-mask-size:22px;mask-size:22px}
+ .secs [aria-current=page]{color:var(--ac)}
+ .secs [aria-current=page]::after{content:"";position:absolute;z-index:-1;top:6px;left:50%;width:56px;height:28px;margin-left:-28px;border-radius:999px;background:var(--ac-soft)}
+}
+@media (max-width:599px){
+ .hwrap{padding:calc(6px + env(safe-area-inset-top)) 14px 10px}
+ /* filters: all of them in view, same field style as the tracker */
+ .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 0;padding:0;overflow:visible}
+ .dd{display:block;position:relative;text-align:left;border:1px solid transparent;border-radius:12px;background:var(--field);padding:6px 26px 7px 12px;line-height:1.35;min-width:0;width:100%}
+ .dd .ddl{display:block;font-size:12px}.dd .ddv{display:block;max-width:none;font-size:15px}
+ .dd::after{position:absolute;right:9px;bottom:11px}
+ .dd.it{width:170px}
+ .reset{padding:0;text-align:center}
+ main{padding:12px 14px 24px;gap:12px}.cols{gap:12px}
+ .card{padding:14px}
+ .stats{grid-template-columns:auto auto auto;justify-content:space-between;padding:12px 14px;row-gap:12px}
+ .stat,.stat:nth-child(n){border-left:0;padding:0}
+ .stat.lead b{font-size:17px}.stat b{font-size:15.5px}
+ .stat:nth-child(n+4){border-top:1px solid var(--ln);padding-top:10px}
+ .hm th.n,.hm td.n{max-width:112px;min-width:112px;font-size:12.5px;padding-right:6px}
+ /* visits: a list, so no figure is off the side of the screen */
+ .vis thead{display:none}.vis,.vis tbody{display:block}
+ table.t.vis tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 8px;padding:12px 0;border-bottom:1px solid var(--ln)}
+ table.t.vis td{border:0;padding:0;text-align:left;min-width:0;max-width:none}
+ .vis .v-m{grid-area:1/1/2/3;font-weight:650;font-size:15px}
+ .vis .v-d{grid-area:1/3;text-align:right!important;color:var(--mu);font-size:13px}.vis .v-d::after{content:" donors"}
+ .vis .cn{grid-area:2/1/3/3;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .vis .v-t{grid-area:2/3;text-align:right!important;font-size:13px}
+ .vis .v-c,.vis .v-s,.vis .v-b{margin-top:5px;font-weight:600;font-size:14px}
+ .vis .v-b{text-align:right!important}
+ .vis .v-c::before,.vis .v-s::before,.vis .v-b::before{content:attr(data-l);display:block;font-size:12px;font-weight:400;color:var(--mu)}
+}
+@media (min-width:600px){.stats .cap{padding:4px 14px 2px}}
+@media (min-width:960px){
+ .hwrap{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center}
+ .htop{grid-column:1/-1}
+ .filters{grid-column:2;justify-content:flex-end;flex-wrap:wrap;overflow:visible;margin-top:8px}
+ .cols{align-items:start}
+ .glance{grid-template-columns:1fr 1fr;align-items:start}.glance>*{grid-column:1/-1}.glance>.cols{grid-column:auto}
+ .secs{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:480px;margin-top:8px;padding:3px;background:#ececE7;border-radius:12px}
+ .secs button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;padding:8px 6px;font-size:14px}
+ .secs button::before{width:17px;height:17px}
+ .secs [aria-current=page]{background:#fff;color:var(--tx);box-shadow:0 1px 2px rgba(20,22,20,.08),0 2px 8px rgba(20,22,20,.06)}
+}
 </style>
 </head>
 <body>
@@ -189,44 +258,46 @@ details.tv .tw{margin-top:8px;max-height:340px;overflow:auto}
 <div id="dash" hidden>
  <header><div class="hwrap">
   <div class="htop">
+   <a class="ib ico back" href="./" style="--ic:var(--i-app)" aria-label="Back to the tracker app" title="Back to the tracker app"></a>
    <h1>Charity dashboard</h1>
    <span class="upd" id="upd"></span>
    <button class="ib ico" id="rf" style="--ic:var(--i-sync)" aria-label="Reload data" title="Reload data"></button>
-   <a class="ib ico" href="./" style="--ic:var(--i-app)" aria-label="Back to the tracker app" title="Back to the tracker app"></a>
    <button class="ib ico" id="so" style="--ic:var(--i-out)" aria-label="Sign out" title="Sign out"></button>
   </div>
   <div class="filters" id="filters" role="toolbar" aria-label="Filters"></div>
+  <nav class="secs" id="secs" aria-label="Sections"><button data-s="money" style="--ic:var(--i-money)">Money</button><button data-s="people" style="--ic:var(--i-heart)">Donors</button><button data-s="shopping" style="--ic:var(--i-cart)">Shopping</button><button data-s="visits" style="--ic:var(--i-cal)">Visits</button></nav>
  </div></header>
  <main id="main">
   <div id="errbox"></div>
-  <section class="stats" id="stats" aria-label="Totals for the selected period"></section>
+  <section class="om" id="onemonth" hidden></section>
+  <section class="stats" data-in="money" id="stats" aria-label="Totals for the selected period"></section>
 
-  <section class="card" id="c-money">
+  <section class="card" data-in="money" id="c-money">
    <div class="chead"><div><h2>Collected and spent per month</h2><p class="sub" id="money-sub">Tap a month to look at it on its own.</p></div><div class="legend" id="money-legend"></div></div>
    <div class="chart" id="money"></div>
    <details class="tv"><summary>Show as table</summary><div class="tw" id="money-t"></div></details>
   </section>
 
-  <section class="card" id="c-mine" hidden>
+  <section class="card" data-in="people" id="c-mine" hidden>
    <div class="chead"><div><h2 id="mine-h">Given per month</h2><p class="sub" id="mine-sub"></p></div></div>
    <div class="chart" id="mine"></div>
    <details class="tv"><summary>Show as table</summary><div class="tw" id="mine-t"></div></details>
   </section>
 
-  <section class="card" id="c-bal">
+  <section class="card" data-in="money" id="c-bal">
    <div class="chead"><div><h2>Balance per month</h2><p class="sub">Above the line: more collected than spent. Below: organisers covered the difference.</p></div>
     <div class="legend"><span><i class="sq" style="--c:var(--pos)"></i>Left over</span><span><i class="sq" style="--c:var(--neg)"></i>Covered by organisers</span></div></div>
    <div class="chart" id="bal"></div>
    <details class="tv"><summary>Show as table</summary><div class="tw" id="bal-t"></div></details>
   </section>
 
-  <div class="cols">
+  <div class="cols" data-in="people">
    <section class="card">
     <div class="chead"><div><h2 id="donors-h">Donations by person</h2><p class="sub" id="donors-sub"></p></div></div>
     <div class="hb" id="donors"></div>
     <details class="tv"><summary>Show as table</summary><div class="tw" id="donors-t"></div></details>
    </section>
-   <section class="card">
+   <section class="card" id="c-dpm">
     <div class="chead"><div><h2>Donors per month</h2><p class="sub">People who gave, split into first-time and returning donors.</p></div>
      <div class="legend"><span><i class="sq" style="--c:var(--s1)"></i>Returning</span><span><i class="sq" style="--c:var(--s3)"></i>First time</span></div></div>
     <div class="chart" id="dpm"></div>
@@ -234,25 +305,25 @@ details.tv .tw{margin-top:8px;max-height:340px;overflow:auto}
    </section>
   </div>
 
-  <section class="card">
+  <section class="card" data-in="people" id="c-hm">
    <div class="chead"><div><h2>Who gives when</h2><p class="sub">Each square is one person in one month; darker means more. Biggest givers first.</p></div><div class="ramp" id="ramp"></div></div>
    <div class="hm" id="hm"></div>
   </section>
 
-  <div class="cols">
+  <div class="cols" data-in="shopping">
    <section class="card">
     <div class="chead"><div><h2>What we buy most</h2><p class="sub" id="items-sub">By amount spent. Spending is shared, so the donor filter does not change it.</p></div></div>
     <div class="hb" id="items"></div>
     <details class="tv"><summary>Show as table</summary><div class="tw" id="items-t"></div></details>
    </section>
-   <section class="card">
+   <section class="card" id="c-pw">
     <div class="chead"><div><h2>Price watch</h2><p class="sub">Average unit price paid each month, for items bought in three or more months.</p></div><div class="pick" id="pw-pick"></div></div>
     <div class="chart" id="pw"></div>
     <details class="tv"><summary>Show as table</summary><div class="tw" id="pw-t"></div></details>
    </section>
   </div>
 
-  <section class="card">
+  <section class="card" data-in="visits">
    <div class="chead"><div><h2>Visits</h2><p class="sub">Tap a row to look at that month on its own.</p></div></div>
    <div class="tw" id="visits"></div>
   </section>
@@ -271,6 +342,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const r2 = x => Math.round((+x || 0) * 100) / 100;
 const fmt = (n, d = 2) => Math.abs(r2(n)).toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
 const rm = (n, d = 2) => (r2(n) < 0 ? '-' : '') + 'RM ' + fmt(n, d);
+const rmS = n => rm(n, Math.abs(n) >= 10000 ? 0 : 2);   // big totals drop the sen; tables keep them
 const rm0 = n => rm(n, Math.abs(n) >= 1000 ? 0 : 2);
 const mdate = k => new Date(+k.slice(0, 4), +k.slice(5) - 1, 1);
 const mlong = k => mdate(k).toLocaleString('en', { month: 'long', year: 'numeric' });
@@ -379,9 +451,9 @@ const periodLabel = () => {
   if (F.period === 'all') return 'All time';
   if (F.period === '12m') return 'Last 12 months';
   if (/^y\d{4}$/.test(F.period)) return F.period.slice(1);
-  const [a, b] = range(); return a === b ? mlong(a) : mmy(a) + ' – ' + mmy(b);
+  const [a, b] = range(); return a === b ? mmy(a) : mmy(a) + ' – ' + mmy(b);
 };
-function setMonth(m) { F.period = 'custom'; F.from = F.to = m; saveF(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); }
+function setMonth(m) { SEC = 'money'; keep(sessionStorage, 'dash-sec', SEC); F.period = 'custom'; F.from = F.to = m; saveF(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); }
 
 function drawFilters() {
   const box = $('#filters'); box.innerHTML = '';
@@ -414,7 +486,7 @@ function drawFilters() {
 /* one floating list serves every dropdown */
 let popFor = null;
 function dropdown(o) {
-  const b = el('button', { class: 'dd' + (o.set ? ' set' : ''), type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });
+  const b = el('button', { class: 'dd' + (o.set ? ' set' : '') + (o.label === 'Item' ? ' it' : ''), type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });
   b.append(el('span', { class: 'ddl' }, o.label), el('span', { class: 'ddv' }, o.text));
   b.onclick = () => popFor === b ? closePop() : openPop(b, o);
   return b;
@@ -507,9 +579,12 @@ function lineChart(host, ms, series, o = {}) {
   series.forEach(se => {
     let d = '', pen = false;
     se.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; });
+    const lastOpen = o.openLast && n > 1 && se.values[n - 1] != null && se.values[n - 2] != null;
+    if (lastOpen) { d = d.slice(0, d.lastIndexOf('L')); g.append(sv('path', { d: `M${X(n - 2)} ${Y(se.values[n - 2])}L${X(n - 1)} ${Y(se.values[n - 1])}`, fill: 'none', stroke: se.color, 'stroke-width': 2, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' })); }
     g.append(sv('path', { d, fill: 'none', stroke: se.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-    se.values.forEach((v, i) => { if (v != null && (n <= 18 || i === n - 1)) g.append(sv('circle', { cx: X(i), cy: Y(v), r: n <= 18 ? 3.5 : 4, fill: se.color, stroke: '#fff', 'stroke-width': 2 })); });
+    se.values.forEach((v, i) => { if (v != null && (n <= 18 || i === n - 1)) g.append(sv('circle', { cx: X(i), cy: Y(v), r: n <= 18 ? 3.5 : 4, fill: o.openLast && i === n - 1 ? '#fff' : se.color, stroke: o.openLast && i === n - 1 ? se.color : '#fff', 'stroke-width': 2 })); });
   });
+  if (o.openLast && n > 1) { const lo = Math.max(...series.map(se => Y(se.values[n - 1] ?? 0))); g.append(sv('text', { x: X(n - 1) + 4, y: Math.min(B - 6, lo + 20), 'text-anchor': 'end', class: 'ax' }, mshort(ms[n - 1]) + ' still open')); }
   const xh = sv('line', { y1: T, y2: B, class: 'xh', visibility: 'hidden' }), dots = series.map(se => sv('circle', { r: 5, fill: se.color, stroke: '#fff', 'stroke-width': 2, visibility: 'hidden' }));
   g.append(xh, ...dots);
   let cur = -1;
@@ -557,6 +632,7 @@ function balanceChart(host, ms, vals, pick) {
   vals.forEach((v, i) => {
     const hit = sv('rect', { x: X(i) - slot / 2, y: T, width: slot, height: B - T, fill: 'transparent', tabindex: '0', 'aria-label': `${mlong(ms[i])}: ${rm(v)}` });
     const bar = sv('path', { d: colPath(X(i) - bw / 2, bw, Y(0), Y(v)), fill: v < 0 ? 'var(--neg)' : 'var(--pos)' });
+    if (isOpen(ms[i])) { bar.setAttribute('fill-opacity', '.18'); bar.setAttribute('stroke', v < 0 ? 'var(--neg)' : 'var(--pos)'); bar.setAttribute('stroke-width', '1.5'); bar.setAttribute('stroke-dasharray', '3 3'); }
     const on = e => { bar.setAttribute('opacity', '.8'); const b = svg.getBoundingClientRect(), sc = b.width / W;
       tip(e && e.clientX != null ? e.clientX : b.left + X(i) * sc, e && e.clientY != null ? e.clientY : b.top + Y(Math.max(v, 0)) * sc, mlong(ms[i]),
         [{ c: v < 0 ? 'var(--neg)' : 'var(--pos)', k: v < 0 ? 'Covered by organisers' : 'Left over', v: rm(Math.abs(v)) }], 'Tap to look at this month'); };
@@ -627,12 +703,25 @@ function hbars(host, rows, o = {}) {   // rows: {label, value, tip:[...], hl, di
   if (!rows.length) host.append(el('div', { class: 'note' }, o.empty || 'Nothing to show for these filters.'));
 }
 
+/* ---------------- sections ---------------- */
+let SEC = load(sessionStorage, 'dash-sec', 'money');
+function showSec() {
+  const one = DATA && scope().length === 1;
+  document.querySelectorAll('[data-in]').forEach(e => e.classList.toggle('off', e.dataset.in !== SEC));
+  document.querySelectorAll('#secs button').forEach(b => b.setAttribute('aria-current', b.dataset.s === SEC ? 'page' : 'false'));
+  ['#c-money', '#c-bal', '#c-dpm', '#c-hm', '#c-pw'].forEach(q => $(q).classList.toggle('trend', !!one));   // a trend needs more than one month
+  $('#c-mine').classList.toggle('off', !(SEC === 'people' || SEC === 'money'));   // the chosen person's chart sits with the totals too
+  $('#onemonth').hidden = !one; $('#main').classList.toggle('one', !!one); $('#main').classList.toggle('glance', !!one && SEC === 'money');
+  if (one && SEC === 'money') document.querySelectorAll('.cols').forEach(e => e.classList.remove('off'));   // who gave and what was bought, in one view
+}
+$('#secs').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.s === SEC) return; SEC = b.dataset.s; keep(sessionStorage, 'dash-sec', SEC); draw(); scrollTo({ top: 0 }); };
+
 /* ---------------- the page ---------------- */
 const RAMP = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];   // blue, light to dark
 let showAllDonors = false, showAllRows = false, showAllHeat = false, pwItem = '';
 function draw() {
   if (!DATA) return;
-  closePop(); untip(); drawFilters();
+  closePop(); untip(); drawFilters(); showSec();
   const ms = scope(), inMs = new Set(ms), who = F.donor;
   const don = DATA.don.filter(x => inMs.has(x.month)), pur = DATA.pur.filter(x => inMs.has(x.month));
   const per = ms.map(m => {
@@ -646,16 +735,23 @@ function draw() {
 
   /* stats */
   const st = $('#stats'); st.innerHTML = '';
-  const stat = (k, v, e, neg) => { const d = el('div', { class: 'stat' }); d.append(el('small', {}, k)); const b = el('b', neg ? { class: 'neg' } : {}, v); d.append(b); if (e) d.append(el('em', {}, e)); st.append(d); };
+  const stat = (k, v, e, neg) => { const d = el('div', { class: 'stat' + (st.children.length < 3 ? ' lead' : '') }); d.append(el('small', {}, k)); const b = el('b', neg ? { class: 'neg' } : {}, v); d.append(b); if (e) d.append(el('em', {}, e)); st.append(d); };
   if (!ms.length) { stat('Period', periodLabel()); stat('Visits', '0'); stat('Collected', rm(0)); }
   else if (who) {
     const mine = sum(x => x.mine), gave = per.filter(x => x.mine > 0).length;
-    stat('Given by ' + who, rm(mine)); stat('Months given', `${gave} of ${ms.length}`); stat('Average gift', gave ? rm(mine / gave) : '–', 'in months they gave');
-    stat('Share of collected', col ? (mine / col * 100).toFixed(1) + '%' : '–'); stat('Collected (everyone)', rm(col)); stat('First gave', DATA.firstGift[who] ? mmy(DATA.firstGift[who]) : '–');
+    stat('Given', rmS(mine)); stat('Months given', `${gave} of ${ms.length}`); stat('Average gift', gave ? rm(mine / gave) : '–');
+    stat('Share of total', col ? (mine / col * 100).toFixed(1) + '%' : '–'); stat('Everyone gave', rmS(col)); stat('First gave', DATA.firstGift[who] ? mmy(DATA.firstGift[who]) : '–');
+    st.append(el('p', { class: 'cap' }, `${who} · ${periodLabel()} · average is over the months they gave`));
   } else {
-    stat('Collected', rm(col), periodLabel()); stat('Spent', rm(sp)); stat('Balance', rm(bal), covered ? `Organisers covered ${rm(covered)}` : '', bal < 0);
-    stat('Visits', String(ms.length), ms.length ? `${mmy(ms[0])} – ${mmy(ms[ms.length - 1])}` : ''); stat('Donors', String(people.size), `${per.reduce((s, x) => s + x.fresh, 0)} gave for the first time`);
-    stat('Average per visit', rm(col / ms.length), 'collected');
+    stat('Collected', rmS(col)); stat('Spent', rmS(sp)); stat('Balance', rmS(bal), '', bal < 0);
+    stat('Visits', String(ms.length)); stat('Donors', String(people.size)); stat('Average per visit', rmS(col / ms.length));
+    const fresh = per.reduce((s, x) => s + x.fresh, 0);
+    st.append(el('p', { class: 'cap' }, [ms.length > 1 ? `${mmy(ms[0])} – ${mmy(ms[ms.length - 1])}` : '', covered ? `Organisers covered ${rm(covered)}` : '', fresh && fresh < people.size ? `${fresh} gave for the first time` : ''].filter(Boolean).join(' · ')));
+  }
+
+  if (ms.length === 1) {   // a month on its own: named, with everything about it below
+    const x = per[0], e = DATA.ev[x.m] || {}, o = $('#onemonth'); o.innerHTML = '';
+    o.append(el('h2', {}, mlong(x.m)), el('p', { class: 'sub' }, [e.centre || 'Centre not recorded', e.centre_type, isOpen(x.m) ? 'still open' : ''].filter(Boolean).join(' · ')));
   }
 
   /* money per month (continuous months, gaps where nothing was recorded) */
@@ -665,7 +761,7 @@ function draw() {
   $('#money-legend').innerHTML = ''; series.forEach(se => { const s = el('span'), i = el('i'); i.style.setProperty('--c', se.color); s.append(i, document.createTextNode(se.name)); $('#money-legend').append(s); });
   if (cont.length >= 2) {
     $('#money-sub').textContent = 'Tap a month to look at it on its own.';
-    lineChart($('#money'), cont, series, { label: 'Collected and spent per month', pick: setMonth, extra: i => byM[cont[i]] ? [{ k: 'Balance', v: rm(byM[cont[i]].bal) }].concat(isOpen(cont[i]) ? [{ k: 'Still open', v: 'figures may change' }] : []) : [] });
+    lineChart($('#money'), cont, series, { label: 'Collected and spent per month', pick: setMonth, openLast: isOpen(cont[cont.length - 1]), extra: i => byM[cont[i]] ? [{ k: 'Balance', v: rm(byM[cont[i]].bal) }].concat(isOpen(cont[i]) ? [{ k: 'Still open', v: 'figures may change' }] : []) : [] });
   } else { $('#money').innerHTML = ''; $('#money').append(el('div', { class: 'note' }, ms.length ? 'One month selected. Pick a longer period to see the trend.' : 'No months match these filters.')); $('#money-sub').textContent = ''; }
   table($('#money-t'), ['Month', 'Collected', 'Spent', 'Balance'], per.map(x => [mlong(x.m), rm(x.col), rm(x.sp), rm(x.bal)]), [1, 2, 3]);
 
@@ -673,7 +769,7 @@ function draw() {
   $('#c-mine').hidden = !who;
   if (who) {
     $('#mine-h').textContent = 'Given by ' + who + ' per month';
-    $('#mine-sub').textContent = `${per.filter(x => x.mine > 0).length} of ${ms.length} months in ${periodLabel().toLowerCase() === 'all time' ? 'all time' : periodLabel()}`;
+    $('#mine-sub').textContent = `Gave in ${per.filter(x => x.mine > 0).length} of ${ms.length} months · ${periodLabel()}`;
     if (ms.length) colChart($('#mine'), ms, per.map(x => x.mine), 'var(--s3)', 'Given by ' + who, setMonth);
     else { $('#mine').innerHTML = ''; $('#mine').append(el('div', { class: 'note' }, 'No months match these filters.')); }
     table($('#mine-t'), ['Month', 'Given'], per.map(x => [mlong(x.m), x.mine ? rm(x.mine) : '–']), [1]);
@@ -723,14 +819,15 @@ function draw() {
 
   /* visits */
   const vrows = [...per].reverse();
-  const vt = el('table', { class: 't' }), th = el('thead'), hr = el('tr');
+  const vt = el('table', { class: 't vis' }), th = el('thead'), hr = el('tr');
   [['Month'], ['Centre'], ['Type'], ['Donors', 1], ['Collected', 1], ['Spent', 1], ['Balance', 1]].forEach(([h, r]) => hr.append(el('th', r ? { class: 'r' } : {}, h))); th.append(hr); vt.append(th);
   const tb = el('tbody');
   vrows.slice(0, showAllRows ? vrows.length : 12).forEach(x => {
     const e = DATA.ev[x.m] || {}, tr = el('tr', { class: 'go', tabindex: '0' });
     const mc = el('td', { style: 'white-space:nowrap' }, mmy(x.m)); if (isOpen(x.m)) mc.append(el('span', { class: 'open' }, 'Open'));
-    tr.append(mc, el('td', { class: 'cn' }, e.centre || '–'), el('td', { class: 'mu' }, e.centre_type || '–'),
-      el('td', { class: 'r' }, String(x.people.length)), el('td', { class: 'r' }, rm(x.col)), el('td', { class: 'r' }, rm(x.sp)), el('td', { class: 'r' + (x.bal < 0 ? ' neg' : '') }, rm(x.bal)));
+    mc.classList.add('v-m');
+    tr.append(mc, el('td', { class: 'cn' }, e.centre || '–'), el('td', { class: 'mu v-t' }, e.centre_type || '–'),
+      el('td', { class: 'r v-d', 'data-l': 'donors' }, String(x.people.length)), el('td', { class: 'r v-c', 'data-l': 'Collected' }, rm(x.col)), el('td', { class: 'r v-s', 'data-l': 'Spent' }, rm(x.sp)), el('td', { class: 'r v-b' + (x.bal < 0 ? ' neg' : ''), 'data-l': 'Balance' }, rm(x.bal)));
     tr.onclick = () => setMonth(x.m); tr.onkeydown = ev => { if (ev.key === 'Enter') setMonth(x.m); };
     tb.append(tr);
   });
@@ -764,6 +861,7 @@ function drawHeat(ms, don, drows) {
     t.append(tr);
   });
   host.append(t);
+  host.scrollLeft = host.scrollWidth;   // start at the latest months
   if (shown.length < drows.length) { const m = el('button', { class: 'more', type: 'button' }, `Show all ${drows.length} people`); m.onclick = () => { showAllHeat = true; draw(); }; host.append(m); }
 }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (DATA && !$('#dash').hidden) draw(); }, 150); });
