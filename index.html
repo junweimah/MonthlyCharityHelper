@@ -295,6 +295,19 @@ button.p.del{background:var(--bad);border-color:var(--bad)}button.p.del:hover{ba
  .gbar{bottom:24px}
  #evf>label:has(textarea){grid-column:auto}
 }
+
+/* "Shopping now" switch */
+.live{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;border:0;border-radius:14px;padding:11px 14px;margin:0 0 12px;background:var(--sf);color:var(--tx);box-shadow:0 1px 2px rgba(20,22,20,.04),0 6px 20px rgba(20,22,20,.04);transition:background .2s}
+.live:disabled{opacity:1;cursor:default}.live:disabled .sw{opacity:.45}
+.lt{display:grid;gap:1px;min-width:0;line-height:1.35}
+.lt b{font-size:16px;font-weight:650;letter-spacing:-.01em}
+.lt>span{font-size:13px;font-weight:400;color:var(--mu)}
+.live.on{background:var(--ac-soft);box-shadow:inset 0 0 0 1px rgba(13,107,79,.22)}
+.live.on .lt>span{color:#0a5039}
+.sw{flex:none;position:relative;width:52px;height:32px;border-radius:999px;background:#868a84;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,22,20,.3);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.on>.sw{background:var(--ac)}.on>.sw::after{transform:translateX(20px)}
+@media (min-width:960px){#app>.live{grid-column:1/-1;margin:0}#app:has(#fi)>#fi{grid-row:auto/span 3}}
 </style></head><body>
 <header><div class="wrap">
  <div class="row"><div class="mhead"><button id="mbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="mpop"><span id="mtitle"></span></button><div id="mpop" role="listbox" aria-label="Choose a month" tabindex="-1" hidden></div><span id="mlabel" class="mlabel"></span><div class="bar" id="bar"></div></div><button id="nm" title="New month" aria-label="New month">+</button><button id="rl" title="Refresh everything" aria-label="Refresh everything">⟳</button><button id="cg" title="Settings" aria-label="Settings">⚙</button></div>
@@ -374,6 +387,10 @@ let held = load('held', false);              // changes made offline wait for "S
 let device = load('device', ''); if (!device) { device = uid(); store('device', device); }
 const ui = load('ui', {});
 const POLL = +load('poll', 0) || 30000;      // automatic refresh interval
+const POLL_SHOP = 10000;                     // while "Shopping now" is on, for everyone
+let shopping = load('shopping', undefined);  // { on, month, since, by } from the script; null when the script is too old to know it
+let shopBusy = false;
+const pollMs = () => shopping && shopping.on ? Math.min(POLL, POLL_SHOP) : POLL;
 let cur = ui.cur || '', view = ui.view || '', editId = null, busy = false, upBusy = false, err = '', note = '', flash = false, timer = null;
 let lastOk = load('lastOk', 0), nextAt = 0;
 const sel = new Set();
@@ -473,6 +490,7 @@ async function sync(full) {
     const res = await api({ action: 'sync', changes, since: full ? 0 : load('since', 0), full: !!full });
     const roleChanged = role && role !== res.role;
     role = res.role; store('role', role);
+    if (!shopBusy) { shopping = res.shopping || null; store('shopping', shopping); }
     const refused = (res.rejected || []).length;
     let base;
     if (res.unchanged) base = db;
@@ -495,13 +513,24 @@ async function sync(full) {
     store('since', refused ? 0 : res.server_time);
     note = refused ? refused + (refused === 1 ? ' change was' : ' changes were') + ' not saved: this PIN cannot make that change' : '';
   } catch (e) { err = e.message; }
-  busy = false; nextAt = now() + POLL;
+  busy = false; nextAt = now() + pollMs();
   if (ok) { lastOk = now(); store('lastOk', lastOk); }
   persist(); render(true);
   if (ok) {
     if (TYPES.some(t => Object.keys(pend[t]).length)) soon();
     uploadPhotos();
   }
+}
+
+/* the "Shopping now" switch: shared by everyone, so it only changes once the script has saved it */
+async function setShopping(on) {
+  if (shopBusy || !navigator.onLine) return;
+  shopBusy = true; render(true);
+  try {
+    const r = await api({ action: 'shopping', on, month: cur });
+    shopping = r.shopping; store('shopping', shopping); nextAt = Math.min(nextAt || Infinity, now() + pollMs()); note = '';
+  } catch (e) { note = 'Shopping now was not switched: ' + e.message; }
+  shopBusy = false; render(true);
 }
 
 async function uploadPhotos() {
@@ -641,7 +670,7 @@ function banner() {
   bar();
 }
 
-let rendering = false;
+let rendering = false, lastHtml = null;
 const EV_FIELDS = ['centre', 'centre_type', 'address', 'contact_person', 'contact_number', 'donation_date', 'notes'];
 function saveEvent(quiet) {   // reads the Event form (it carries its own month) and saves it if anything changed
   const f = $('#evf'); if (!f) return false;
@@ -685,10 +714,22 @@ function render(keep) {
   else if (view === 'donors') h = viewDonors();
   else if (view === 'shop') h = viewShop();
   else if (view === 'sum') h = viewSum();
+  const app = $('#app');
+  if (keep && h === lastHtml) { banner(); if (saved) saveLater(); return; }   // nothing new to show: leave the screen alone
+  lastHtml = h;
+  /* a background refresh never touches the form being filled in, so the keyboard stays up */
+  let f = keep && (app.querySelector('#fi,#fd') || (ae && ae.closest && ae.closest('#evf'))), nf = null, t2 = null;
+  if (f) { t2 = document.createElement('template'); t2.innerHTML = h; nf = t2.content.querySelector('#' + f.id); if (nf && (nf.dataset.m || '') !== (f.dataset.m || '')) nf = null; }
   rendering = true;
-  try { $('#app').innerHTML = h; } finally { rendering = false; }
-  kv.forEach(([i, v]) => { const e = document.getElementById(i); if (!e) return; if (e.type === 'checkbox') e.checked = v; else if (v !== '') e.value = v; });
-  if (fa && document.getElementById(fa)) document.getElementById(fa).focus();
+  try {
+    if (nf) {
+      [...app.childNodes].forEach(x => { if (x !== f) x.remove(); });
+      let after = false;
+      [...t2.content.childNodes].forEach(x => { if (x === nf) after = true; else if (after) app.append(x); else app.insertBefore(x, f); });
+    } else app.innerHTML = h;
+  } finally { rendering = false; }
+  if (!nf) kv.forEach(([i, v]) => { const e = document.getElementById(i); if (!e) return; if (e.type === 'checkbox') e.checked = v; else if (v !== '') e.value = v; });
+  if (!nf && fa && document.getElementById(fa)) document.getElementById(fa).focus();
   if ($('#amt')) updAmt();
   store('ui', { view, cur });
   banner();
@@ -720,15 +761,25 @@ function viewEvent() {
 }
 function viewDonors() {
   const D = live('donations', cur), t = totals(cur), ro = isClosed();
-  return `${ro ? '' : `<form id="fd" class="card"><div class="row"><label class="g">Donor name<input id="n" list="dn" required autocomplete="off" autocapitalize="words"></label>
+  return `${ro ? '' : `<form id="fd" class="card" data-m="${esc(cur)}"><div class="row"><label class="g">Donor name<input id="n" list="dn" required autocomplete="off" autocapitalize="words"></label>
    <label class="s">Amount (RM)<input id="a" type="number" inputmode="decimal" step="0.01" min="0" required></label></div><button class="p">Add donation</button></form>
    <datalist id="dn">${opts(names('donations', 'donor'))}</datalist>`}
    <div class="card list">${D.length ? `<div class="lh"><h3>${D.length} ${D.length === 1 ? 'donor' : 'donors'}</h3>${ro ? '' : '<span class="mu">Tap a name to change the amount</span>'}</div>` : ''}${D.map(d => `<div class="item${ro ? ' ro' : ''}" ${ro ? '' : `data-act="edd" data-id="${esc(d.id)}"`}><span>${esc(d.donor)}${unsynced('donations', d.id)}</span><span class="amt">${rm(d.amount)}${ro ? '' : ` <button class="x" data-act="del" data-t="donations" data-id="${esc(d.id)}" aria-label="Delete">×</button>`}</span></div>`).join('') || '<span class="mu">No donations recorded.</span>'}
    <div class="tot"><span>Total collected</span><span>${rm(t.col)}</span></div></div>`;
 }
+function shopSwitch() {   // organisers switch it; friends only see that it is on
+  const on = !!(shopping && shopping.on);
+  const t = on && shopping.since ? new Date(shopping.since) : null;
+  const since = t ? (t.toDateString() === new Date().toDateString() ? '' : t.toLocaleDateString('en', { day: 'numeric', month: 'short' }) + ', ') + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  if (!isOwner()) return on ? '<div class="live on"><span class="lt"><b>Shopping now</b><span>This list updates every 10 seconds</span></span></div>' : '';
+  const off = shopping === null || !navigator.onLine;
+  const sub = shopping === null ? 'Needs the updated Google script' : !navigator.onLine ? 'Needs internet to switch' : shopBusy ? 'Switching…'
+    : on ? `Updating every 10 seconds${since ? ' since ' + since : ''}` : 'Turn on to update every 10 seconds';
+  return `<button type="button" class="live${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-act="live" ${off || shopBusy ? 'disabled' : ''}><span class="lt"><b>Shopping now</b><span>${esc(sub)}</span></span><i class="sw"></i></button>`;
+}
 function viewShop() {
   const I = live('purchases', cur), t = totals(cur), ro = isClosed(), e = (!ro && editId && db.purchases[editId]) || { item: '', price: '', qty: '' };
-  return `${ro ? '' : `<form id="fi" class="card${editId ? ' editing' : ''}">${editId ? '<h3>Edit item</h3>' : ''}<label>Item<input id="n" value="${esc(e.item)}" required autocomplete="off" autocapitalize="sentences" spellcheck="false"></label>
+  return `${ro ? '' : shopSwitch()}${ro ? '' : `<form id="fi" class="card${editId ? ' editing' : ''}" data-m="${esc(cur + (editId || ''))}">${editId ? '<h3>Edit item</h3>' : ''}<label>Item<input id="n" value="${esc(e.item)}" required autocomplete="off" autocapitalize="sentences" spellcheck="false"></label>
    <div class="row"><label class="g">Unit price (RM)<input id="p" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.price)}" required></label>
    <div class="qty"><button type="button" data-act="qm" aria-label="Less">−</button><label>Quantity<input id="q" type="number" inputmode="decimal" step="any" min="0" value="${esc(e.qty)}" required></label><button type="button" data-act="qp" aria-label="More">+</button></div></div>
    <button class="p wa"><span>${editId ? 'Save changes' : 'Add item'}</span><b id="amt">${rm((+e.price || 0) * (+e.qty || 0))}</b></button>${editId ? '<button type="button" data-act="cancel">Cancel</button>' : ''}</form>`}
@@ -785,6 +836,7 @@ document.addEventListener('click', async e => {
     const x = db[b.dataset.t][id], don = b.dataset.t === 'donations';
     if (await ask({ title: `Delete ${don ? x.donor + "'s donation" : x.item}?`, body: don ? `${rm(x.amount)} comes off this month's total.` : `${+x.qty} × ${rm(x.price)} = ${rm(x.price * x.qty)} comes off this month's spending.`, yes: 'Delete', danger: true })) { const r = Object.assign({}, db[b.dataset.t][id], { deleted: true }); if (editId === id) editId = null; put(b.dataset.t, r); }
   } else if (a === 'tab') { view = b.dataset.v; editId = null; render(); scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (a === 'live') setShopping(!(shopping && shopping.on));
   else if (a === 'cancel') { editId = null; render(); }
   else if (a === 'qp' || a === 'qm') {
     const q = $('#q'), v = +q.value || 0;
@@ -959,7 +1011,7 @@ $('#cf').onsubmit = async e => {
 };
 
 addEventListener('online', () => { flash = true; setTimeout(() => { flash = false; banner(); }, 6000); if (held && pendingCount()) banner(); else { held = false; sync(); } });
-addEventListener('offline', banner);
+addEventListener('offline', () => render(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine && !held) sync(); });
 setInterval(() => {   // automatic refresh with a live countdown
   if (document.visibilityState !== 'visible') return;

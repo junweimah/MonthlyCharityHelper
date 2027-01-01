@@ -52,7 +52,7 @@ A contributor's phone never receives donor names, past months or photos.
 
 1. **New month:** tap **+**, pick the month and fill in the **Event** tab: centre name, type, address, contact, donation date and notes. The month's Sheet tab and Drive folders are created on the next sync.
 2. **Donors:** add each donor and amount. Tap an entry to change the amount, and × to delete it.
-3. **Shopping day:** enter the item, unit price and quantity (− and + adjust it). The amount calculates as you type. Each entry shows who recorded it. Add receipt photos at the bottom of the Shopping tab.
+3. **Shopping day:** an organiser turns on **Shopping now** at the top of the Shopping tab. Everyone's app then checks for new entries every 10 seconds instead of 30; turn it off when shopping is done (closing the month also turns it off). Enter the item, unit price and quantity (− and + adjust it). The amount calculates as you type. Each entry shows who recorded it. Add receipt photos at the bottom of the Shopping tab.
 4. **Summary:** tick lines that are the same item in different brands or sizes and tap **Group into one line** in the bar that appears to combine them; ⊘ ungroups. **Share as image** makes a picture of the item and quantity list with total spent and collected funds. On a phone it opens the share sheet for WhatsApp; on a computer it copies the image.
 5. **Visit photos:** add donation and visit photos on the Summary tab.
 6. **Close the month:** tap **Close month** at the bottom of the Event tab and confirm. The month becomes view only (no entries, edits or photo changes) and shows a "Closed month · view only" strip. Contributors then see the next open month. **Reopen month** on the Event tab undoes it.
@@ -61,7 +61,7 @@ The header always shows **Collected**, **Spent** and **Balance** (Collected minu
 
 ## Syncing and working offline
 
-- **While online:** each entry is saved within about a second. The app also checks for other people's entries every 30 seconds; the countdown under the month shows when the next check is due.
+- **While online:** each entry is saved within about a second. The app also checks for other people's entries every 30 seconds (every 10 while **Shopping now** is on); the countdown under the month shows when the next check is due.
 - **Offline:** an amber banner says so. Keep entering; entries are kept on the phone and marked **Unsynced**.
 - **Back online:** a green banner shows how many changes are waiting. Tap **Sync to cloud**.
 - **Several phones:** entries are merged one by one, so nobody's entries are overwritten. If two phones edit the same entry, the later edit wins. Keep the phone's date and time set to automatic.
@@ -99,7 +99,7 @@ Paste the new code, save, then go to **Deploy → Manage deployments → pencil 
 | "PIN not accepted, check ⚙ settings" | The PIN was changed or mistyped. Re-enter it in Settings. |
 | "Could not reach the sync script" | No internet, or the script link changed. Check the connection, then the link in Settings. |
 | "No open charity month" (contributor) | An organiser needs to create the month, or untick "Month closed". |
-| An edit made in the Sheet is not showing | Tap ⟳. The 30-second check only notices changes made through the app. |
+| An edit made in the Sheet is not showing | Tap ⟳. The automatic check only notices changes made through the app. |
 | Settings lost on iPhone | Open the Home Screen icon (not Safari), or tap the invite link again. |
 | Photo shows "Open in Drive" without a picture | It was taken on another phone, and this phone is not signed in to Google. The photo is safe in Drive. |
 
