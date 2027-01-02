@@ -44,7 +44,7 @@ A contributor's phone never receives donor names, past months or photos.
 
 **Organisers:** open the app and enter the web app link, the organiser PIN and your name in ⚙ Settings. The web app link comes from the script: Deploy → Manage deployments.
 
-**Friends:** in your own app, open ⚙ Settings → **Share invite link with friends** and send it, then send the contributor PIN in a separate message. They tap the link and type only the PIN and their name.
+**Friends:** in your own app, open ⚙ Settings → **Share invite link with friends** (or **Copy link only** to paste it yourself) and send it, then send the contributor PIN in a separate message. They tap the link and type only the PIN and their name.
 
 **iPhone:** add the app to the Home Screen (Share → Add to Home Screen) while it shows the invite address, then use that icon. A Home Screen app keeps its own settings, separate from Safari.
 
@@ -121,5 +121,6 @@ Paste the new code, save, then go to **Deploy → Manage deployments → pencil 
 
 - `index.html`: the whole app.
 - `dashboard.html`: the organisers' dashboard.
+- `404.html`: repairs invite links that an app changed while copying, and opens the app.
 - `fonts/geist.woff2`: the app's font (SIL Open Font License).
 - `README.md`: this file.

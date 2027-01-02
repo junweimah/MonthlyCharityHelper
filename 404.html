@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Charity Tracker</title>
+<script>
+/* Some apps turn the # of an invite link into %23 when it is copied, so GitHub looks for a page with that name and lands here.
+   Put the # back and open the app, which checks the link itself before using it. */
+(function () {
+  var p = location.pathname, m = /(?:%(?:25)*23|\/)setup=/i.exec(p);
+  if (!m) return;
+  var base = p.slice(0, m.index).replace(/\/?$/, '/');
+  location.replace(location.origin + base + '#setup=' + p.slice(m.index + m[0].length));
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f2;color:#141614;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(400px,calc(100vw - 40px));background:#fff;border-radius:18px;padding:24px;box-sizing:border-box}
+h1{margin:0 0 6px;font-size:21px}p{margin:0 0 18px;color:#5f635f}
+a{display:block;text-align:center;background:#0d6b4f;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:13px}
+</style>
+</head>
+<body>
+<main><h1>That link did not open</h1><p>It may have been cut off when it was copied. Ask the organiser to send it again, or open the app if this phone is already set up.</p><a href="/MonthlyCharityHelper/">Open Charity Tracker</a></main>
+</body>
+</html>

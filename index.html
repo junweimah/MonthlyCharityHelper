@@ -331,6 +331,7 @@ button.p.del{background:var(--bad);border-color:var(--bad)}button.p.del:hover{ba
  <div class="row"><button type="button" id="cx">Cancel</button><button class="p" id="cs">Save and connect</button></div>
  <div id="invbox" class="card">
   <button type="button" id="inv">Share invite link with friends</button>
+  <button type="button" id="invc">Copy link only</button>
   <span class="mu">Friends tap the link, then type the PIN you give them and their name. Send the PIN separately.</span></div>
 </form></dialog>
 
@@ -966,8 +967,13 @@ addEventListener('scroll', () => $('#top').classList.toggle('show', scrollY > 32
 /* Only Google Apps Script web app links are accepted, so a forwarded link cannot point the app (and your PIN) somewhere else. */
 const SCRIPT_RE = /^(https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]+\/exec|http:\/\/(127\.0\.0\.1|localhost):\d+\/exec)$/;
 function inviteLink() {
-  const m = /[#&]setup=([^&]+)/.exec(location.hash); if (!m) return '';
-  try { const u = decodeURIComponent(m[1]).trim(); return SCRIPT_RE.test(u) ? u : ''; } catch (e) { return ''; }
+  const m = /(?:#|%23|&)setup=([^&\s]+)/i.exec(location.hash); if (!m) return '';
+  let u = m[1];
+  for (let i = 0; i < 3 && /%[0-9a-f]{2}/i.test(u); i++) { try { u = decodeURIComponent(u); } catch (e) { return ''; } }   // some apps encode a link twice
+  u = u.trim().split(/\s/)[0];
+  const id = /^([\w-]{20,})(?:\.ok)?$/.exec(u);
+  if (id) u = 'https://script.google.com/macros/s/' + id[1] + '/exec';
+  return SCRIPT_RE.test(u) ? u : '';
 }
 const invited = inviteLink();   // kept in the address so an iPhone Home Screen copy is set up the same way
 function openSettings() {
@@ -980,8 +986,17 @@ function openSettings() {
   $('#dlg').showModal();
 }
 $('#chg').onclick = () => { $('#linkbox').style.display = ''; $('#linkok').style.display = 'none'; };
+/* Only letters, digits, - and _ after the #, so copying and pasting cannot mangle it. The ending ".ok" keeps chat apps from trimming an ID that ends in - or _. */
+function inviteUrl() {
+  const m = /^https:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec$/.exec(cfg.url);
+  return location.origin + location.pathname + '#setup=' + (m ? m[1] + '.ok' : encodeURIComponent(cfg.url));
+}
+$('#invc').onclick = async () => {
+  try { await navigator.clipboard.writeText(inviteUrl()); $('#invc').textContent = 'Link copied ✓'; setTimeout(() => { $('#invc').textContent = 'Copy link only'; }, 2500); }
+  catch (e) { prompt('Copy this invite link:', inviteUrl()); }
+};
 $('#inv').onclick = async () => {
-  const link = location.origin + location.pathname + '#setup=' + encodeURIComponent(cfg.url);
+  const link = inviteUrl();
   const msg = 'Charity Tracker: tap this link, then enter the PIN I send you and your name.';
   if (navigator.share) { try { await navigator.share({ title: 'Charity Tracker', text: msg, url: link }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(msg + '\n' + link); $('#inv').textContent = 'Invite link copied ✓'; }
